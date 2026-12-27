@@ -4467,15 +4467,24 @@ block positioning are re-applied through CSSOM after `innerHTML`. This keeps
 CHTML rendering working for themes such as IBM Documentation, while default and
 Adwaita themes continue to use SVG.
 
-The Knuth-Plass plugin adds node decorations only. It does not mutate the
-ProseMirror document or history; disabling the setting falls back to browser
-wrapping. Measurement pauses during composition and pointer capture, then
-schedules one refresh. Glue breakpoints carry TeX-style penalties: values at or
-above 10000 forbid a break, finite positive values add `penalty^2` to line
-demerits and negative values subtract `penalty^2`. Line demerits use
+The classic Knuth-Plass plugin adds node decorations only. It does not mutate
+the ProseMirror document or history; disabling the setting falls back to
+browser wrapping. Measurement pauses during composition and pointer capture,
+then schedules one refresh. Glue breakpoints carry TeX-style penalties: values
+at or above 10000 forbid a break, finite positive values add `penalty^2` to
+line demerits and negative values subtract `penalty^2`. Line demerits use
 `(10 + badness)^2`, adjacent fitness-class changes add 10000, and the short
-final-line preference remains a separate demerit. No discretionary hyphenation
-is generated.
+final-line preference remains a separate demerit. The classic plugin does not
+generate discretionary hyphenation.
+
+The source-first core implements its own Knuth-Plass controller
+(`src/editor/knuth-plass/`): measured DOM boxes, glue orders, penalties,
+discretionaries, Liang hyphenation, CJK kinsoku/compression, tolerance passes
+and `looseness`. It applies non-source `.ne-kp-break` / `.ne-kp-adjust` DOM
+decorations, keeps the Markdown source and undo history untouched, and honors
+the same `editor.knuth_plass` toggle through `createEditor({ knuthPlass })`.
+The source-first adapter rejects overfull rescue plans so unbreakable content
+falls back to CSS wrapping instead of overflowing the measure.
 
 Formula fence languages are preserved exactly: `math`, `latex` and `tex` all
 route through the same LaTeX renderer and completion table, but the fence
@@ -4531,5 +4540,6 @@ real heading nodes when the caret leaves their paragraph.
 When `editor.source_first_core` is enabled, `ui/pane-editors.ts` creates
 `ui/source-first-editor.ts` instead of the Milkdown editor. The adapter maps the
 existing `EditorHandle` methods to the source-first core and scopes the core CSS
-under `.ne-editor`. Classic core remains the default so Knuth-Plass line breaking
-stays intact.
+under `.ne-editor`. Classic core remains the default. Both cores support
+Knuth-Plass line breaking; the adapter forwards `parameter.knuthPlass` to the
+source-first `createEditor` options.

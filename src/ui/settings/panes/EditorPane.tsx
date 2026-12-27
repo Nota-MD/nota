@@ -187,7 +187,7 @@ export function EditorPane({ settings, onChange }: PaneProps) {
         <SettingRow
           label={t("Use the Typora-compatible editing core")}
           description={t(
-            "Uses the source-first core with Typora 1.x style DOM, native theme compatibility and the new export pipeline. The classic core keeps Knuth-Plass line breaking.",
+            "Uses the source-first core with Typora 1.x style DOM, native theme compatibility and the new export pipeline. Both cores support Knuth-Plass line breaking.",
           )}
         >
           <Toggle

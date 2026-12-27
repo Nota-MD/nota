@@ -994,4 +994,6 @@ macOS remains pending.
 Pandoc export formats include `typst`, `pdf-latex` and `pdf-typst` in addition
 to the existing LaTeX/PDF routes. The editor setting `source_first_core` opts into
 the Typora-compatible source-first core while preserving the classic core as the
-default.
+default. The source-first core also implements Knuth-Plass paragraph line
+breaking with TeX82-style badness, demerits, passes, looseness, Liang
+hyphenation and CJK rules; `editor.knuth_plass` controls it.

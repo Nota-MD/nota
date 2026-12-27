@@ -3573,7 +3573,9 @@ scrollbar shadow with its own beveled theme treatment.
 - Appearance exposes menu-bar visibility, menu-bar rendering and the
   Preferences presentation radio group again. Presentation changes apply the
   next time Preferences opens.
-- Editor adds the Knuth-Plass line-breaking switch, enabled by default.
+- Editor adds the Knuth-Plass line-breaking switch, enabled by default. The
+  source-first editing core adapter honors the same switch; its core toggle
+  description now states that both cores support Knuth-Plass line breaking.
 - Developer Mode adds Recording Assistant. Its View menu commands and
   `Ctrl+Alt+R` toggle are unavailable unless Developer Mode and the assistant
   switch are both enabled; export is unavailable until a recording exists.

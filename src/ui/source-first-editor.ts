@@ -399,6 +399,7 @@ export function createSourceFirstEditor(parameter: WysiwygParameter): EditorHand
     mathNumbering: markdown?.equation_numbering === "ams" ? "ams" : "none",
     mathLineBreaks: false,
     mathOutput: markdown?.math_output === "mathml" ? "mathml" : "svg",
+    knuthPlass: parameter.knuthPlass,
     onChange: (value) => {
       latestMarkdown = value;
       parameter.onChange(value);
