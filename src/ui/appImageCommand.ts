@@ -57,7 +57,7 @@ export function createImageCommand({
       const shadowHost = rootNode instanceof ShadowRoot ? rootNode.host : null;
       const wrapper = (shadowHost as Element | null)?.closest<HTMLElement>(".md-image") ??
         image.closest<HTMLElement>(".md-image");
-      const source = image.dataset.notaSource ?? wrapper?.getAttribute("data-src") ??
+      const source = image.dataset.kulangsuSource ?? wrapper?.getAttribute("data-src") ??
         image.getAttribute("src") ?? "";
       const absolute = resolveLocalImageSourcePath(
         source,

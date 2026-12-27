@@ -21,7 +21,7 @@
 
     "paths": {
       "@/*": ["./src/*"],
-      "@nota-editor-core": ["../nota-core/src/index.ts"]
+      "@nota-editor-core": ["../kulangsu/src/index.ts"]
     },
     "types": ["node", "vite/client"]
   },

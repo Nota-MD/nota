@@ -946,14 +946,14 @@ export function ContextMenu(wiring: contextMenuWiring) {
 
   if (!open2) return;
   const currentZoom = String(
-    open2.image?.dataset.notaImageZoom ?? "100",
+    open2.image?.dataset.kulangsuImageZoom ?? "100",
   );
   const imageChecks: Record<string, boolean> = open2.image
     ? {
         "image.syntax.markdown":
-          open2.image.dataset.notaImageSyntax !== "html",
+          open2.image.dataset.kulangsuImageSyntax !== "html",
         "image.syntax.html":
-          open2.image.dataset.notaImageSyntax === "html",
+          open2.image.dataset.kulangsuImageSyntax === "html",
         ...Object.fromEntries(
           [25, 33, 50, 67, 80, 100, 150, 200].map((zoom) => [
             `image.zoom.${zoom}`,

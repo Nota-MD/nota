@@ -1,6 +1,6 @@
-import rawCss from "../../../nota-core/src/styles/editor.css?raw";
+import rawCss from "../../../kulangsu/src/styles/editor.css?raw";
 
-const STYLE_ID = "nota-source-first-core-style";
+const STYLE_ID = "kulangsu-source-first-core-style";
 
 function splitSelectors(header: string): string[] {
   const selectors: string[] = [];
@@ -127,7 +127,7 @@ export function ensureSourceFirstStyles(): void {
   if (document.getElementById(STYLE_ID)) return;
   const style = document.createElement("style");
   style.id = STYLE_ID;
-  style.setAttribute("data-nota-source-first", "true");
+  style.setAttribute("data-kulangsu-source-first", "true");
   style.textContent = `${scopedCoreCss()}\n${EDITOR_ROOT_LAYOUT_CSS}`;
   document.head.append(style);
 }

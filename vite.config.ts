@@ -34,7 +34,7 @@ export default defineConfig({
     {
       name: "nota-root-entry",
       configureServer(server) {
-        const coreRoot = fileURLToPath(new URL("../nota-core/src", import.meta.url));
+        const coreRoot = fileURLToPath(new URL("../kulangsu/src", import.meta.url));
         server.watcher.add(coreRoot);
         server.watcher.on("change", (file) => {
           if (file.startsWith(coreRoot)) server.ws.send({ type: "full-reload" });
@@ -78,7 +78,7 @@ export default defineConfig({
     alias: [
       {
         find: "@nota-editor-core",
-        replacement: fileURLToPath(new URL("../nota-core/src/index.ts", import.meta.url)),
+        replacement: fileURLToPath(new URL("../kulangsu/src/index.ts", import.meta.url)),
       },
       {
         find: "@",
@@ -102,7 +102,7 @@ export default defineConfig({
     fs: {
       allow: [
         fileURLToPath(new URL(".", import.meta.url)),
-        fileURLToPath(new URL("../nota-core", import.meta.url)),
+        fileURLToPath(new URL("../kulangsu", import.meta.url)),
       ],
     },
   },
