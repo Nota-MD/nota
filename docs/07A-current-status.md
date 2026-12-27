@@ -1,6 +1,6 @@
 # Current status and execution queue
 
-Last synchronized: 2026-12-26
+Last synchronized: 2026-12-27
 
 This file is the current execution view. Permanent identifiers, evidence and
 historical decisions remain in [`07-feature-status.md`](07-feature-status.md).
@@ -15,7 +15,7 @@ Feature completeness remains authoritative in
 
 | Item | Current state |
 |---|---|
-| Source version | `0.23.2-unstable` |
+| Source version | `0.24.0-unstable` |
 | Supported release platforms | Linux, Windows and unsigned macOS preview packages |
 | macOS | DMG builds are produced; runtime acceptance is partially confirmed and still needs final review |
 | Extensions | Official extensions ship from `Nota-plugins`; installers do not bundle them |

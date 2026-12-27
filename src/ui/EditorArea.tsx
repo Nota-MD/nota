@@ -258,7 +258,7 @@ export function EditorArea({ wiring }: { wiring: EditorAreaWiring }) {
           keyboardExperience={settings?.editor?.keyboard_experience ?? true}
           defaultIndent={settings?.editor?.default_indent ?? 2}
           knuthPlass={settings?.editor?.knuth_plass ?? true}
-          sourceFirstCore={settings?.editor?.source_first_core}
+          sourceFirstCore={settings?.editor ? !settings.editor.legacy_core : undefined}
           sourceOverflow={settings?.editor?.source_overflow ?? "wrap"}
           vimInput={plugin.editorInput}
           onVimCommand={(command) => {

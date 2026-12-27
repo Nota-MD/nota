@@ -2252,6 +2252,14 @@ no longer go into `themes.rs::BUILTIN`; the source code is kept as the source fo
 `~/.config/nota/themes/` are still discovered as usual; values in old settings that point to removed built-in ids will quietly
 fall back to no theme.
 
+📌 **2026-12-27 Minimal migration format**: `src/styles/themes/minimal.css` and
+`src/styles/themes/dark/minimal.css` now use the source-first core's
+Typora-compatible document theme contract: a `#write` root, Typora CSS variables
+(`--bg-color`, `--text-color`, `--font-family`, `--line-color`,
+`--code-bg-color`, `--syntax-*`) and standard block/inline elements instead of
+`.ProseMirror` and legacy `--doc-*`/`--fg` bridge variables. LaTeX and CDE
+remain in the legacy Nota token format.
+
 📌 **2026-10-25 further overrides the "dark pairing" note in the `document_theme` row of the table above**:
 the document theme takes effect as-is according to the id in the settings, and is not automatically switched to `*-dark` just because the interface is in dark mode. When a dark
 document is needed, the user explicitly selects `adwaita-dark`, or turns on "Appearance → Dark mode → Use a separate set" and

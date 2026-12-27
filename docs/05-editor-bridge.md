@@ -4537,9 +4537,39 @@ real heading nodes when the caret leaves their paragraph.
 
 ## Source-first core adapter
 
-When `editor.source_first_core` is enabled, `ui/pane-editors.ts` creates
-`ui/source-first-editor.ts` instead of the Milkdown editor. The adapter maps the
-existing `EditorHandle` methods to the source-first core and scopes the core CSS
-under `.ne-editor`. Classic core remains the default. Both cores support
-Knuth-Plass line breaking; the adapter forwards `parameter.knuthPlass` to the
-source-first `createEditor` options.
+The source-first core is the default. `ui/pane-editors.ts` creates
+`ui/source-first-editor.ts` instead of the Milkdown editor unless
+`editor.legacy_core` is enabled. The adapter maps the existing `EditorHandle`
+methods to the source-first core and scopes the core CSS under `.ne-editor`. The
+legacy ProseMirror core remains available from Settings > Editor for
+compatibility, including Vim input. Both cores support Knuth-Plass line
+breaking; the adapter forwards `parameter.knuthPlass` to the source-first
+`createEditor` options.
+
+The adapter uses only the core's generic whole-document contract; the core has
+no plugin- or Vim-specific hooks:
+
+- `replaceAllFromHost` calls `core.replaceDocument(markdown)`, which records one
+  undo step and closes any active review before replacing the source. Classic
+  core keeps its previous replace-all path.
+- `setReview` calls `core.showReview(preview.text, viewMode)` for a non-null
+  preview and `core.closeReview()` for `null`. The overlay renders a
+  source-preserving diff or result view of the whole proposed Markdown; it does
+  not mutate the document until the plugin's accept command performs a replace.
+  A non-null `parameter.preview` passed at editor creation is shown in diff
+  mode immediately after creation.
+- `setVimInput` remains a no-op on this path. `EditorPane.tsx` does not pass a
+  Vim input profile to the source-first core and suppresses the Vim mode badge,
+  so legacy `nota-md.vim` input handling does not run while the source-first
+  core is active.
+- Document themes bridge through `ui/source-first-style.ts`: the adapter no
+  longer freezes computed colors or fonts as inline variables, and the scoped
+  core stylesheet inserts a `.ne-editor` bridge that maps the document theme's
+  `--doc-bg`, `--doc-fg`, `--accent`, `--fg-muted` and `--font-mono` into the
+  core's Typora variables. The core stylesheet is inserted before
+  `#nota-doc-theme` when that style already exists, so a document theme applied
+  before or after editor creation still wins over the defaults. Styles in the
+  source-first-core Typora format (`#write`, `--bg-color`, `--text-color`,
+  `--font-family`, `--line-color`, `--code-bg-color`, `--syntax-*`) are scoped
+  under `.ne-editor` without translating them through the classic-core
+  selector map.

@@ -1,52 +1,48 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/*
+ * Minimal dark palette in the source-first core format.
+ * Pairs with src/styles/themes/minimal.css; overrides only colors and tokens.
+ */
 
 :root {
-  --doc-bg: #17181b;
-  --doc-fg: #d7d6d2;
-  --fg: #d7d6d2;
-  --fg-muted: #a3a29e;
-  --fg-faint: #83827f;
-  --border: #3a3c41;
-  --border-strong: #5b5e65;
-  --bg-subtle: #1f2126;
-  --bg-raised: #292c31;
-  --bg-hover: rgba(255, 255, 255, 0.06);
-  --bg-active: rgba(255, 255, 255, 0.1);
-  --accent: #d7d6d2;
-  --accent-fg: #17181b;
-  --link: var(--fg);
+  --bg-color: #17181b;
+  --text-color: #d7d6d2;
+  --primary-color: #d7d6d2;
+  --side-bar-bg-color: #1f2126;
+  --control-text-color: #a3a29e;
+  --muted-text-color: #a3a29e;
+  --meta-text-color: #83827f;
   --select-text-bg-color: #3a4250;
   --select-text-font-color: #ffffff;
-  --code-comment: #6f7076;
-  --code-keyword: #d7d6d2;
-  --code-string: #8fbf9a;
-  --code-number: #d1a97a;
-  --code-function: #9db4dd;
-  --code-attr: #d1a97a;
-  --code-tag: #9db4dd;
+
+  --line-color: #3a3c41;
+  --strong-line-color: #5b5e65;
+  --code-bg-color: #1f2126;
+  --code-border-color: #3a3c41;
+
+  --syntax-comment-color: #6f7076;
+  --syntax-keyword-color: #d7d6d2;
+  --syntax-string-color: #8fbf9a;
+  --syntax-number-color: #d1a97a;
+  --syntax-type-color: #9db4dd;
+  --syntax-attr-color: #d1a97a;
+  --syntax-tag-color: #9db4dd;
 }
 
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+#write h1,
+#write h2,
+#write h3,
+#write h4,
+#write h5,
+#write h6 {
   color: #f2f1ee;
+}
+
+#write code {
+  background: #262930;
+  color: var(--text-color);
+}
+
+#write th {
+  background: #1f2126;
+  color: var(--text-color);
 }

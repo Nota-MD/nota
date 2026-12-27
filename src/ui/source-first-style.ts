@@ -123,11 +123,26 @@ const EDITOR_ROOT_LAYOUT_CSS = `
 }
 `;
 
+const THEME_BRIDGE_CSS = `
+.ne-editor {
+  color: var(--doc-fg, var(--fg, #202124));
+  background-color: var(--doc-bg, var(--bg, #ffffff));
+  --text-color: var(--doc-fg, var(--fg, #202124));
+  --bg-color: var(--doc-bg, var(--bg, #ffffff));
+  --primary-color: var(--accent, var(--doc-fg, var(--fg, #428bca)));
+  --control-text-color: var(--fg-muted, var(--doc-fg, var(--fg, #6b7280)));
+  --monospace: var(--font-mono, "Lucida Console", Consolas, monospace);
+}
+`;
+
 export function ensureSourceFirstStyles(): void {
   if (document.getElementById(STYLE_ID)) return;
   const style = document.createElement("style");
   style.id = STYLE_ID;
   style.setAttribute("data-kulangsu-source-first", "true");
-  style.textContent = `${scopedCoreCss()}\n${EDITOR_ROOT_LAYOUT_CSS}`;
-  document.head.append(style);
+  style.textContent = `${scopedCoreCss()}\n${THEME_BRIDGE_CSS}\n${EDITOR_ROOT_LAYOUT_CSS}`;
+  // Document themes must stay able to override the core defaults and bridge.
+  const themeStyle = document.getElementById("nota-doc-theme");
+  if (themeStyle?.parentNode) themeStyle.parentNode.insertBefore(style, themeStyle);
+  else document.head.append(style);
 }

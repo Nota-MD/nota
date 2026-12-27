@@ -65,7 +65,7 @@ pub struct Editor {
 
     pub knuth_plass: bool,
 
-    pub source_first_core: bool,
+    pub legacy_core: bool,
 
     pub paragraph_indent: bool,
 
@@ -99,7 +99,7 @@ impl Default for Editor {
         Self {
             default_indent: 2,
             knuth_plass: true,
-            source_first_core: false,
+            legacy_core: false,
 
             paragraph_indent: false,
             paragraph_indent_chars: 2,
@@ -358,6 +358,15 @@ mod tests {
             old.spellcheck_langs.is_empty(),
             "the legacy singular field must be ignored so the list falls back to the system"
         );
+    }
+
+    #[test]
+    fn legacy_source_first_key_is_ignored_and_legacy_core_defaults_off() {
+        let old: Editor = toml::from_str("source_first_core = false\n").unwrap();
+        assert!(!old.legacy_core);
+        assert_eq!(old, Editor::default());
+        let opted: Editor = toml::from_str("legacy_core = true\n").unwrap();
+        assert!(opted.legacy_core);
     }
 
     #[test]

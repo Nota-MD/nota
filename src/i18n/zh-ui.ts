@@ -660,8 +660,6 @@ export const uiMessages: Record<string, string> = {
   "{0}/{1} lines": "{0}/{1} 行",
   "{0}/{1} minutes": "{0}/{1} 分钟",
   "{0} selected words / {1} selected characters": "已选 {0} 词 / {1} 字符",
-  "Delete image": "删除图片",
-  "Delete video": "删除视频",
   "Image could not be loaded: {0}": "图片无法加载：{0}",
   "{0} words / {1} characters / {2} lines / about {3} min": "{0} 词 / {1} 字符 / {2} 行 / 约 {3} 分钟",
   "{0} characters": "{0} 字符",

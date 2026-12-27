@@ -1636,7 +1636,7 @@ script with the same `actions` shape as playback plus recording metadata;
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `editor.knuth_plass` | `boolean` | `true` | Enables decoration-only Knuth-Plass line breaking for WYSIWYG paragraphs. Missing fields in older settings files backfill to `true`. |
-| `editor.source_first_core` | `boolean` | `false` | Enables the source-first Typora-compatible editing core adapter for WYSIWYG mode. Classic core remains the default; both cores support Knuth-Plass line breaking through `editor.knuth_plass`. |
+| `editor.legacy_core` | `boolean` | `false` | Enables the legacy ProseMirror-based editing core kept for compatibility. The source-first Typora-compatible core is used by default; the legacy core retains Vim input and classic behavior. Both cores support Knuth-Plass line breaking through `editor.knuth_plass`. The pre-0.24.0 `source_first_core` key is ignored so existing settings move to the new default core. |
 | `general.recording_assistant` | `boolean` | `false` | Adds Start/Stop Input Recording and Export Input Recording commands in Developer Mode. It is inert unless `debug_mode` is also enabled. |
 
 The existing `appearance.settings_window_style` value is exposed again in

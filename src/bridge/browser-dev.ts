@@ -1,5 +1,12 @@
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 
+import adwaitaDarkCss from "@/styles/themes/adwaita/dark.css?raw";
+import adwaitaThemeCss from "@/styles/themes/adwaita/theme.css?raw";
+import minimalDarkCss from "@/styles/themes/dark/minimal.css?raw";
+import githubDarkCss from "@/styles/themes/github/dark.css?raw";
+import githubThemeCss from "@/styles/themes/github/theme.css?raw";
+import minimalThemeCss from "@/styles/themes/minimal.css?raw";
+
 import { BROWSER_DEFAULT_SETTINGS } from "./browser-dev-settings";
 import { mergeSettingsPatch, type SettingsPatch } from "./settings-patch";
 import type { AppLang, Settings, TreeNode } from "./types";
@@ -28,6 +35,24 @@ interface BrowserSession {
 
 const SETTINGS_KEY = "nota.browser.settings";
 
+const BROWSER_DOC_THEMES = [
+  { id: "adwaita", name: "Adwaita", builtin: true },
+  { id: "adwaita-dark", name: "Adwaita Dark", builtin: true },
+  { id: "github", name: "GitHub", builtin: true },
+  { id: "github-dark", name: "GitHub Dark", builtin: true },
+  { id: "minimal", name: "Minimal (new core)", builtin: true },
+  { id: "minimal-dark", name: "Minimal Dark (new core)", builtin: true },
+];
+
+const BROWSER_DOC_THEME_CSS: Record<string, string> = {
+  adwaita: adwaitaThemeCss,
+  "adwaita-dark": `${adwaitaThemeCss}\n${adwaitaDarkCss}`,
+  github: githubThemeCss,
+  "github-dark": `${githubThemeCss}\n${githubDarkCss}`,
+  minimal: minimalThemeCss,
+  "minimal-dark": `${minimalThemeCss}\n${minimalDarkCss}`,
+};
+
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
@@ -45,7 +70,7 @@ function loadSettings(): Settings {
   const settings = JSON.parse(BROWSER_DEFAULT_SETTINGS) as Settings;
   settings.general.onboarding_seen = true;
   settings.files.startup = "new-file";
-  settings.editor.source_first_core = true;
+  settings.document_theme = "adwaita";
   return settings;
 }
 
@@ -303,8 +328,8 @@ export async function installBrowserDevBridge(): Promise<void> {
         return { text: "", offset: 0, reset: false };
       case "nota_update_check":
         return {
-          currentVersion: "0.23.2-unstable",
-          latestVersion: "0.23.2-unstable",
+          currentVersion: "0.24.0-unstable",
+          latestVersion: "0.24.0-unstable",
           packageKind: "unknown",
           available: false,
           canInstall: false,
@@ -319,13 +344,11 @@ export async function installBrowserDevBridge(): Promise<void> {
       case "nota_update_cancel":
         return null;
       case "nota_doc_themes":
-        return [
-          { id: "adwaita", name: "Adwaita", builtin: true },
-          { id: "adwaita-dark", name: "Adwaita Dark", builtin: true },
-          { id: "github", name: "GitHub", builtin: true },
-          { id: "github-dark", name: "GitHub Dark", builtin: true },
-        ];
-      case "nota_doc_theme_css":
+        return BROWSER_DOC_THEMES;
+      case "nota_doc_theme_css": {
+        const id = String(arg("id") ?? "");
+        return BROWSER_DOC_THEME_CSS[id] ?? "";
+      }
       case "nota_ui_style_css":
         return "";
       case "nota_doc_themes_open_dir":

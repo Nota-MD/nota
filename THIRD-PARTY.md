@@ -1,6 +1,6 @@
 # 第三方组件
 
-> 最后核对：**2026-11-28**
+> 最后核对：**2026-12-27**
 >
 > ⚠️ **2026-10-06 那一次：每一项都补上了仓库/主页链接**（用户：「**鸣谢里加上各个项目的仓库**」，并贴了 Typora 的鸣谢页当参照）。
 > 链接**不是凭印象写的**：Rust 那半从 `cargo metadata` 里读每个 crate 的 `repository` 字段，前端那半读 `node_modules/<包>/package.json` 的 `repository`。
@@ -116,6 +116,10 @@ files are directly informed by that lineage.
 | [`@codemirror/language`](https://code.haverbeke.berlin/codemirror/language) | 6.12.4 | MIT | — |
 | [`@codemirror/state`](https://code.haverbeke.berlin/codemirror/state) | 6.7.6 | MIT | — |
 | [`@codemirror/view`](https://code.haverbeke.berlin/codemirror/view) | 6.43.13 | MIT | — |
+| [`@iconify-json/vscode-icons`](https://github.com/iconify/icon-sets) | 1.2.110 | MIT | Source-first core language picker icon data (`kulangsu/src/editor/vscode-icon.ts`) |
+| [`@react-pdf/hyphenate`](https://github.com/diegomura/react-pdf) | 0.1.1 | MIT | Source-first core Knuth-Plass Liang hyphenation dictionary |
+| [`entities`](https://github.com/fb55/entities) | 7.0.1 | BSD-2-Clause | HTML entity decoding in source-first inline parsing |
+| [`vscode-icons-js`](https://github.com/dderevjanik/vscode-icons-js) | 11.6.1 | MIT | File-name icon lookup for the source-first language picker |
 | [`@replit/codemirror-vim`](https://github.com/replit/codemirror-vim) | 6.4.0 | MIT | Vim input inside fenced code, Mermaid source and block LaTeX editors |
 | [`@replit/codemirror-vim-core`](https://github.com/replit/codemirror-vim) | 0.1.0 | MIT | Editor-independent Vim engine used by the CodeMirror adapter |
 | [`@lezer/highlight`](https://github.com/lezer-parser/highlight) | 1.2.3 | MIT | — |

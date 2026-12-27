@@ -406,12 +406,7 @@ export function createSourceFirstEditor(parameter: WysiwygParameter): EditorHand
       reportCommandState();
     },
   });
-  const computed = getComputedStyle(parameter.root);
-  if (computed.color) parameter.root.style.setProperty("--text-color", computed.color);
-  if (computed.backgroundColor && computed.backgroundColor !== "rgba(0, 0, 0, 0)") {
-    parameter.root.style.setProperty("--bg-color", computed.backgroundColor);
-  }
-  if (computed.fontFamily) parameter.root.style.setProperty("--ne-doc-font", computed.fontFamily);
+  if (parameter.preview) core.showReview(parameter.preview.text, "diff");
   if (parameter.readOnly) {
     parameter.root.setAttribute("contenteditable", "false");
   }
@@ -542,10 +537,7 @@ export function createSourceFirstEditor(parameter: WysiwygParameter): EditorHand
   return {
     getMarkdown: () => core.getMarkdown(),
     setMarkdown: (value: string) => core.setMarkdown(value),
-    replaceAllFromHost: (value: string) => {
-      core.setMarkdown(value);
-      return true;
-    },
+    replaceAllFromHost: (value: string) => core.replaceDocument(value),
     focus: () => core.focus(),
     focusAtStart: () => {
       const first = core.getDocument().blocks[0];
@@ -560,7 +552,10 @@ export function createSourceFirstEditor(parameter: WysiwygParameter): EditorHand
       });
     },
     setVimInput: (_config: VimArgs[0]) => undefined,
-    setReview: (_preview: ReviewArgs[0], _viewMode: ReviewArgs[1]) => undefined,
+    setReview: (preview: ReviewArgs[0], viewMode: ReviewArgs[1]) => {
+      if (preview) core.showReview(preview.text, viewMode);
+      else core.closeReview();
+    },
     runCommand: (name: EditorCommand, payload?: CommandPayload) => {
       if (name === "frontMatter") return updateFrontMatter(payload);
       if (name === "insertClipboard") {

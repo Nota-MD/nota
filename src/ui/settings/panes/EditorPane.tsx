@@ -185,14 +185,14 @@ export function EditorPane({ settings, onChange }: PaneProps) {
 
       <SettingsGroup title={t("Editing core")}>
         <SettingRow
-          label={t("Use the Typora-compatible editing core")}
+          label={t("Use the legacy editing core")}
           description={t(
-            "Uses the source-first core with Typora 1.x style DOM, native theme compatibility and the new export pipeline. Both cores support Knuth-Plass line breaking.",
+            "Uses the legacy ProseMirror-based core kept for compatibility. The source-first core is used by default; enable this only when you need the legacy editor, including Vim input.",
           )}
         >
           <Toggle
-            checked={e.source_first_core ?? false}
-            onChange={(source_first_core) => write({ source_first_core })}
+            checked={e.legacy_core ?? false}
+            onChange={(legacy_core) => write({ legacy_core })}
           />
         </SettingRow>
       </SettingsGroup>

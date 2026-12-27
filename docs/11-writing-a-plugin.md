@@ -570,7 +570,11 @@ The settings-interface-mode label and explanation were renamed in
 pages, never application chrome; plugin translations are unaffected.
 The source-first editing core toggle explanation was updated in
 `zh-settings.ts` on 2026-12-27 to state that both cores support Knuth-Plass
-line breaking; this remains a host preference string, not a plugin key.
+line breaking, then renamed to the legacy editing core switch when the
+source-first core became the default. These remain host preference strings, not
+plugin keys. Stale `Delete image` and `Delete video` entries were also removed
+from `zh-ui.ts` in 0.24.0 because the legacy context menu now supplies those
+labels dynamically.
 but **where the files are and who maintains them** are completely different. ⚠️ The key counts of the host's tables do change (on 2026-10-04
 `bash tools/i18n-check.sh` reported **1008 UI keys / 999 Chinese table entries**, and that difference of 9 is **intentionally left**
 —`Markdown` / `LaTeX…` / `PDF…` are product names and format names, which should display as English original text in the Chinese UI,

@@ -1,6 +1,12 @@
 # 01 · Runtime Architecture
 
-> Last synced: 2026-12-25
+> Last synced: 2026-12-27
+
+> **2026-12-27 (0.24.0-unstable):** the shell switches to the source-first
+> core by default and keeps the legacy ProseMirror core behind the
+> `editor.legacy_core` preference, including Vim input. The source-first core
+> covers Typora-compatible editing, live image and HTML previews, whole-document
+> review, Knuth-Plass line breaking and native document themes.
 
 > **2026-12-25 (0.23.2-unstable):** the shell adopts Nota Core 0.23.2 for
 > Markdown paste soft-break and escape preservation, inline math suggestion
@@ -30,7 +36,7 @@ organization onboarding modes enter the guide before or after the editor.
 Usage notice and license content belong to About pages, while embedded code
 editors and source mode share the Markdown line-number setting.
 
-The current release source identity is `0.21.2-unstable`; `package.json`,
+The current release source identity is `0.24.0-unstable`; `package.json`,
 `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json` must remain identical.
 
 ---

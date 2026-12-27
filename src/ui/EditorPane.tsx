@@ -276,8 +276,9 @@ export function EditorPane({
   onVimCommandRef.current = onVimCommand;
   const [vimStatus, setVimStatus] = useState<VimInputStatus | null>(null);
   const paneRef = useRef<HTMLDivElement>(null);
-  const displayedVimStatus: VimInputStatus | null =
-    vimStatus?.enabled === true
+  const displayedVimStatus: VimInputStatus | null = sourceFirstCore
+    ? null
+    : vimStatus?.enabled === true
       ? vimStatus
       : initialVimStatus(vimInput);
 
@@ -503,7 +504,7 @@ export function EditorPane({
             emoji,
             markdownSyntaxStyle,
             vimInput:
-              vimInputRef.current?.enabled === true
+              !sourceFirstCore && vimInputRef.current?.enabled === true
                 ? {
                     config: vimInputRef.current,
                     hooks: {
@@ -638,11 +639,11 @@ export function EditorPane({
   }, [doc.id, mode, strict, physics, knuthPlass, sourceFirstCore, plainText, inlineExtensions, autoLinks, enabledAutoPair, keyboardExperience, enabledDefaultIndent, punctuation, selfActionMoreCorrect, emoji, markdownSyntaxStyle, onlyReadMode, vimInput?.enabled]);
 
   useEffect(() => {
-    if (handleRef.current && "setVimInput" in handleRef.current) {
+    if (!sourceFirstCore && handleRef.current && "setVimInput" in handleRef.current) {
       handleRef.current.setVimInput(vimInput);
     }
     if (!vimInput?.enabled) setVimStatus(null);
-  }, [vimInput]);
+  }, [vimInput, sourceFirstCore]);
 
 
   const writeFrontMatter = (body: string | null) =>

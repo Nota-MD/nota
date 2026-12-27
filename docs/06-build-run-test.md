@@ -284,6 +284,14 @@ published package is at <https://www.npmjs.com/package/@nota-md/core> and
 installs with `npm install @nota-md/core`. Core build, test and Electron probe
 commands run from that repository.
 
+The source-first core is consumed from the sibling
+[`kulangsu`](https://github.com/Nota-MD/kulangsu) checkout through the
+`@nota-editor-core` Vite and TypeScript alias (`../kulangsu/src`). The release
+commit is pinned in `kulangsu.rev`. CI workflows and AUR source builds check out
+that exact core revision beside the Nota checkout and link the Nota
+`node_modules` tree into `../kulangsu/node_modules`; update `kulangsu.rev` after
+pushing a new core commit.
+
 ### 2.3 ⚠️ Two runtime pitfalls you will definitely hit
 
 **① The debug binary is pinned to `devUrl`.**
@@ -613,9 +621,10 @@ CI remains the authoritative source for signing and arm64; local gnu packages ar
 ### 2.5 AUR packages
 
 Arch Linux packages are generated from the reviewed templates under
-`packaging/aur/`. `nota-md` builds from the tagged source archive. `nota-md-bin`
-extracts the official Debian data payload, including `nota`,
-`nota-gtk4-dialogs`, the desktop entry and icons.
+`packaging/aur/`. `nota-md` builds from the tagged source archive plus the
+source-first core archive pinned by `kulangsu.rev`. `nota-md-bin` extracts the
+official Debian data payload, including `nota`, `nota-gtk4-dialogs`, the desktop
+entry and icons.
 
 Both PKGBUILDs inspect the downloaded `.deb` with `bsdtar -tf` and select the
 actual `data.tar.*` member instead of assuming `data.tar.gz`. The repository
