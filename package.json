@@ -48,7 +48,7 @@
     "@milkdown/kit": "7.26.0",
     "@milkdown/plugin-prism": "7.26.0",
     "@milkdown/prose": "7.26.0",
-    "@nota-md/core": "0.23.2-unstable",
+    "@nota-md/core": "0.24.0-unstable",
     "@react-pdf/hyphenate": "0.1.1",
     "@replit/codemirror-vim": "6.4.0",
     "@tauri-apps/api": "2.13.0",

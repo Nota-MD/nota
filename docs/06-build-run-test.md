@@ -281,8 +281,9 @@ version. `tools/check-version.sh` validates the application's three version
 sources together and validates the declared Core dependency as an independent
 semver value. The tag argument applies only to the desktop release. The
 published package is at <https://www.npmjs.com/package/@nota-md/core> and
-installs with `npm install @nota-md/core`. Core build, test and Electron probe
-commands run from that repository.
+installs with `npm install @nota-md/core`; 0.24.0-unstable is the final legacy
+core package carrying the image-source and paste fixes. Core build, test and
+Electron probe commands run from that repository.
 
 The source-first core is consumed from the sibling
 [`kulangsu`](https://github.com/Nota-MD/kulangsu) checkout through the
