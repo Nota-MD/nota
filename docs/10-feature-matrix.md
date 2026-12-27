@@ -970,3 +970,28 @@ and Hackintosh display behavior.
 The LaTeX/CHTML and source/code-block line-number defects are fixed in source
 and covered by the real CSP regression. Real-device acceptance on Windows and
 macOS remains pending.
+
+## 2026-12-26 feature updates
+
+- Inline image Markdown stays source text until complete `![alt](...)`;
+  empty destinations show a V1-style source row with input-path and local-image
+  picker buttons. Image and link sources edit raw Markdown inline, and the
+  image preview hides while its source is edited.
+- Settings changes from the main window, Preferences, About, settings panes
+  and appearance/zoom hooks use deep partial patches and settings-change
+  synchronization; rapid interface zoom changes coalesce to the latest factor
+  without reverting unrelated fields.
+- Floating math previews use full-surface layered shadows.
+- Markdown round-trip, DOM semantics, commands, clipboard paste, find/replace
+  and undo/redo have browser conformance coverage; link label fallback,
+  single-instance find plugin behavior, multi-step live-TOC updates, table
+  escape serialization, formatted link labels, empty list items and HTML task
+  list paste are fixed.
+
+
+## Typst and source-first core
+
+Pandoc export formats include `typst`, `pdf-latex` and `pdf-typst` in addition
+to the existing LaTeX/PDF routes. The editor setting `source_first_core` opts into
+the Typora-compatible source-first core while preserving the classic core as the
+default.

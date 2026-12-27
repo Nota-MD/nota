@@ -1276,6 +1276,98 @@ async function main() {
     ]);
     assert.equal(escapedImage.md, "![encoded](/tmp/nota%20preview.png)");
 
+    editor = await mount("", { autoPair: true });
+    await press(Array.from("![github]()"));
+    await new Promise((resolveWait) => setTimeout(resolveWait, 150));
+    let draftState = await execute(
+      "return window.__notaWebkitProbe.imageDraftState();",
+    );
+    assert.equal(draftState.markdown, "![github]()");
+    assert.equal(draftState.draftVisible, true);
+    assert.equal(draftState.placeholder, "Enter image path");
+    assert.equal(draftState.before, "![github](");
+    assert.equal(draftState.after, ")");
+    assert.equal(draftState.focused, false, JSON.stringify(draftState));
+
+    await execute(
+      "document.querySelector('.nota-image-draft-input').click();return true;",
+    );
+    await new Promise((resolveWait) => setTimeout(resolveWait, 100));
+    await press(Array.from("/tmp/live.png"));
+    await new Promise((resolveWait) => setTimeout(resolveWait, 150));
+    draftState = await execute(
+      "return window.__notaWebkitProbe.imageDraftState();",
+    );
+    assert.equal(draftState.markdown, "![github](/tmp/live.png)");
+    assert.equal(draftState.sourceValue, "![github](/tmp/live.png)");
+    await execute(
+      "document.querySelector('.ProseMirror').blur();return true;",
+    );
+    await new Promise((resolveWait) => setTimeout(resolveWait, 150));
+    draftState = await execute(
+      "return window.__notaWebkitProbe.imageDraftState();",
+    );
+    assert.equal(draftState.markdown, "![github](/tmp/live.png)");
+    assert.equal(draftState.draftVisible, false);
+    assert.match(draftState.imageSrc, /^data:image\/png;base64,/);
+    assert.equal(draftState.imageHidden, false);
+
+    editor = await mount("", { autoPair: false });
+    await press(Array.from("![github]("));
+    await new Promise((resolveWait) => setTimeout(resolveWait, 150));
+    draftState = await execute(
+      "return window.__notaWebkitProbe.imageDraftState();",
+    );
+    assert.equal(draftState.markdown, "![github](");
+    assert.equal(draftState.draftVisible, false);
+    await press([")"]);
+    await new Promise((resolveWait) => setTimeout(resolveWait, 150));
+    draftState = await execute(
+      "return window.__notaWebkitProbe.imageDraftState();",
+    );
+    assert.equal(draftState.markdown, "![github]()");
+    assert.equal(draftState.draftVisible, true);
+
+    await execute(
+      "window.__notaWebkitProbe.setPickedImage({src:'/tmp/picked.png'});return true;",
+    );
+    draftState = await post(`${sessionPath}/execute/async`, {
+      script:
+        "const done=arguments[arguments.length-1];" +
+        "window.__notaWebkitProbe.clickImageDraftPick().then(done,e=>done(String(e)));",
+      args: [],
+    });
+    assert.equal(draftState.markdown, "![github](/tmp/picked.png)");
+    assert.equal(draftState.sourceValue, "![github](/tmp/picked.png)");
+    assert.equal(draftState.sourceSelection, "github");
+    await execute(
+      "window.__notaWebkitProbe.setPickedImage(null);return true;",
+    );
+
+    editor = await mount("![github]()");
+    draftState = await execute(
+      "return window.__notaWebkitProbe.imageDraftState();",
+    );
+    assert.equal(draftState.markdown, "![github]()");
+    assert.equal(draftState.draftVisible, true);
+    assert.equal(draftState.focused, false, JSON.stringify(draftState));
+    const loadedDraft = await post(`${sessionPath}/execute/async`, {
+      script:
+        "const done=arguments[arguments.length-1];" +
+        "window.__notaWebkitProbe.setImageDraftValue('/tmp/loaded.png').then(done,e=>done(String(e)));",
+      args: [],
+    });
+    assert.equal(loadedDraft.markdown, "![github](/tmp/loaded.png)");
+    assert.equal(loadedDraft.sourceValue, "![github](/tmp/loaded.png)");
+    await execute(
+      "document.querySelector('.ProseMirror').blur();return true;",
+    );
+    await new Promise((resolveWait) => setTimeout(resolveWait, 150));
+    draftState = await execute(
+      "return window.__notaWebkitProbe.imageDraftState();",
+    );
+    assert.match(draftState.imageSrc, /^data:image\/png;base64,/);
+
     editor = await mount("", {
       autoPair: true,
       keyboardExperience: true,

@@ -85,7 +85,7 @@ export function DebugPane({
             checked={settings.general.element_inspector}
             onChange={(element_inspector) =>
               onChange({
-                general: { ...settings.general, element_inspector },
+                general: { element_inspector },
               })
             }
           />
@@ -106,7 +106,7 @@ export function DebugPane({
               checked={settings.general.recording_assistant}
               onChange={(recording_assistant) =>
                 onChange({
-                  general: { ...settings.general, recording_assistant },
+                  general: { recording_assistant },
                 })
               }
             />
@@ -122,7 +122,7 @@ export function DebugPane({
             checked={settings.general.lua_hot_reload}
             onChange={(lua_hot_reload) =>
               onChange({
-                general: { ...settings.general, lua_hot_reload },
+                general: { lua_hot_reload },
               })
             }
           />
@@ -137,7 +137,7 @@ export function DebugPane({
             checked={settings.general.select_ui_text ?? false}
             onChange={(select_ui_text) =>
               onChange({
-                general: { ...settings.general, select_ui_text },
+                general: { select_ui_text },
               })
             }
           />
@@ -198,7 +198,7 @@ export function DebugPane({
             checked={settings.general.webview_default_shortcuts}
             onChange={(webview_default_shortcuts) =>
               onChange({
-                general: { ...settings.general, webview_default_shortcuts },
+                general: { webview_default_shortcuts },
               })
             }
           />
@@ -215,7 +215,7 @@ export function DebugPane({
             onDisable={() => {
               void api.devBridge.disable().then(setBridgeStatus);
               onChange({
-                general: { ...settings.general, dev_bridge_enabled: false },
+                general: { dev_bridge_enabled: false },
               });
             }}
             onRevoke={() => {

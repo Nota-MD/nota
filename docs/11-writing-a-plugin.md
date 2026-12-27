@@ -1451,3 +1451,10 @@ translation table rather than hardcoding it in TypeScript.
 The Recording Assistant and new Settings labels use the host's existing
 localization tables. No plugin API, capability or locale ownership rule changed
 in this release.
+
+## 2026-12-26 host localization note
+
+The inline image draft introduces three host UI strings in `src/i18n/zh-ui.ts`:
+`Image path`, `Enter image path` and `Select local image`. They are part of the
+host shell rather than a plugin locale table; plugin extensions keep their own
+locale resources and do not need to provide these keys.

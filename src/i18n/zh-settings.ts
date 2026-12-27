@@ -497,4 +497,8 @@ export const settingsTable: Record<string, string> = {
   "The dev language pack was exported.": "dev 语言包已导出。",
   "Could not import the language pack: {0}": "无法导入语言包：{0}",
   "Could not export the language pack: {0}": "无法导出语言包：{0}",
+  "Editing core": "编辑核心",
+  "Use the Typora-compatible editing core": "使用 Typora 兼容编辑核心",
+  "Uses the source-first core with Typora 1.x style DOM, native theme compatibility and the new export pipeline. The classic core keeps Knuth-Plass line breaking.":
+    "使用源码优先的新核心，提供 Typora 1.x 风格 DOM、原生主题兼容和新的导出管线。经典核心继续提供 Knuth-Plass 最优断行。",
 };

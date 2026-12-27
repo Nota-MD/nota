@@ -20,7 +20,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { api, events, on, type DocThemeInfo, type Settings } from "@/bridge/ipc";
+import { api, events, on, type DocThemeInfo, type Settings, type SettingsPatch } from "@/bridge/ipc";
 import { useT } from "@/i18n";
 import { declaredThemeFamilies } from "@/ui/font-check";
 import {
@@ -59,23 +59,22 @@ export interface themeSlot {
 
 export function useDocThemeSlot(
   settings: Settings | null,
-  updateSettings: (patch: Partial<Settings>) => Promise<void>,
+  updateSettings: (patch: SettingsPatch) => Promise<void>,
 ): themeSlot {
   const mode = useUiMode(settings?.ui_mode ?? "auto");
   const darkDedicatedTheme = darkDedicatedUseAtGenerateEffect(settings, mode);
 
   const id = generateEffectOfDocumentTheme(settings, mode);
-  const a = settings?.appearance ?? null;
 
   const write = useCallback(
     (newValueid: string) => {
-      if (darkDedicatedTheme && a) {
-        void updateSettings({ appearance: { ...a, dark_document_theme: newValueid } });
+      if (darkDedicatedTheme && settings?.appearance) {
+        void updateSettings({ appearance: { dark_document_theme: newValueid } });
       } else {
         void updateSettings({ document_theme: newValueid });
       }
     },
-    [darkDedicatedTheme, a, updateSettings],
+    [darkDedicatedTheme, settings, updateSettings],
   );
 
   return { id, write };

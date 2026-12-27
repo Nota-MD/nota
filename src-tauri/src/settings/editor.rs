@@ -65,6 +65,8 @@ pub struct Editor {
 
     pub knuth_plass: bool,
 
+    pub source_first_core: bool,
+
     pub paragraph_indent: bool,
 
     pub paragraph_indent_chars: u32,
@@ -97,6 +99,7 @@ impl Default for Editor {
         Self {
             default_indent: 2,
             knuth_plass: true,
+            source_first_core: false,
 
             paragraph_indent: false,
             paragraph_indent_chars: 2,

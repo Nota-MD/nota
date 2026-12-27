@@ -31,6 +31,22 @@ const bundledUiStyleId =
 
 export default defineConfig({
   plugins: [
+    {
+      name: "nota-root-entry",
+      configureServer(server) {
+        const coreRoot = fileURLToPath(new URL("../nota-core/src", import.meta.url));
+        server.watcher.add(coreRoot);
+        server.watcher.on("change", (file) => {
+          if (file.startsWith(coreRoot)) server.ws.send({ type: "full-reload" });
+        });
+        server.middlewares.use((request, _response, next) => {
+          if (request.url === "/" || request.url === "/index.html") {
+            request.url = "/windows/index.html";
+          }
+          next();
+        });
+      },
+    },
     platformUiCssPlugin(bundledUiStyleId),
     react(),
     woff2OnlyFonts(),
@@ -61,6 +77,10 @@ export default defineConfig({
     // `@/...` maps to `src/...`. Keep this aligned with `tsconfig.json` paths.
     alias: [
       {
+        find: "@nota-editor-core",
+        replacement: fileURLToPath(new URL("../nota-core/src/index.ts", import.meta.url)),
+      },
+      {
         find: "@",
         replacement: fileURLToPath(new URL("./src", import.meta.url)),
       },
@@ -73,11 +93,17 @@ export default defineConfig({
   server: {
     port: 5273,
     strictPort: true,
-    host: host || false,
+    host: host || "::",
     hmr: host ? { protocol: "ws", host, port: 5274 } : undefined,
     watch: {
       // Cargo watches `src-tauri`; Vite does not.
       ignored: ["**/src-tauri/**"],
+    },
+    fs: {
+      allow: [
+        fileURLToPath(new URL(".", import.meta.url)),
+        fileURLToPath(new URL("../nota-core", import.meta.url)),
+      ],
     },
   },
 

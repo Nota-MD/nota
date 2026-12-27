@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { api, type Settings } from "@/bridge/ipc";
+import { api, events, on, type Settings, type SettingsPatch } from "@/bridge/ipc";
+import { mergeSettingsPatch } from "@/bridge/settings-patch";
 import { distribution } from "@/distribution";
 import { applyLanguage, useT } from "@/i18n";
 import { AboutDialog } from "@/ui/AboutDialog";
@@ -41,13 +42,38 @@ export function AboutWindow() {
     };
   }, []);
 
-  const updateSettings = useCallback(async (patch: Partial<Settings>) => {
-    if (!settings) return;
-    const next = { ...settings, ...patch };
-    setSettings(next);
-    const saved = await api.settings.patch(patch);
-    setSettings(saved);
-  }, [settings]);
+  useEffect(() => {
+    let alive = true;
+    let unlisten: (() => void) | null = null;
+    void on<Settings>(events.settingsChanged, (next) => {
+      if (alive) setSettings(next);
+    }).then((stop) => {
+      if (alive) unlisten = stop;
+      else stop();
+    });
+    return () => {
+      alive = false;
+      unlisten?.();
+    };
+  }, []);
+
+  const settingsRef = useRef<Settings | null>(null);
+  settingsRef.current = settings;
+  const settingsWriteQueue = useRef<Promise<void>>(Promise.resolve());
+  const updateSettings = useCallback((patch: SettingsPatch) => {
+    const current = settingsRef.current;
+    if (!current) return Promise.resolve();
+    setSettings((value) =>
+      value ? mergeSettingsPatch<Settings>(value, patch) : mergeSettingsPatch<Settings>(current, patch),
+    );
+    const task = settingsWriteQueue.current.then(async () => {
+      const saved = await api.settings.patch(patch);
+      settingsRef.current = saved;
+      setSettings(saved);
+    });
+    settingsWriteQueue.current = task.catch(() => {});
+    return task;
+  }, []);
 
   useAppearance(settings, updateSettings);
   useNativeTitlebarColor(
@@ -81,7 +107,7 @@ export function AboutWindow() {
             onOpenGuide={() => setGuideOpen(true)}
             debugMode={settings.general.debug_mode}
             onSetDebugMode={(debug_mode) =>
-              void updateSettings({ general: { ...settings.general, debug_mode } })
+              void updateSettings({ general: { debug_mode } })
             }
           />
         )}

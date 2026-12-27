@@ -62,6 +62,7 @@ import type {
   PluginInfo,
   PluginUpdateInfo,
   Settings,
+  SettingsPatch,
   UiStyleInfo,
   trustRecord,
 } from "@/bridge/ipc";
@@ -126,7 +127,7 @@ const SECTIONS: Record<SectionId, iconName> = {
 interface Props {
   settings: Settings;
 
-  onChange: (patch: Partial<Settings>) => void | Promise<void>;
+  onChange: (patch: SettingsPatch) => void | Promise<void>;
   onClose: () => void;
 
   docThemes: DocThemeInfo[];

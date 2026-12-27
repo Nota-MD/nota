@@ -3588,3 +3588,37 @@ scrollbar shadow with its own beveled theme treatment.
   kerning declarations are re-applied through CSSOM so WebView2 CSP does not
   widen `\LaTeX` glyphs.
 - Settings pages are centered horizontally inside the available pane.
+
+## 2026-12-26 interface updates
+
+- **Inline image source editing.** Complete `![alt](...)` syntax is recognized
+  when the closing parenthesis is present (including an auto-paired `)`);
+  an incomplete `![alt](` stays ordinary editable text. An empty destination
+  shows the source prefix `![alt](`, the `Enter image path` button, the
+  `Select local image` picker button and the closing `)`, with no persistent
+  input field, no broken-image alt text and no hover delete button. Clicking
+  the source button edits the raw Markdown inline in the document; clicking an
+  image does the same and selects its alt text, hiding the preview while it is
+  edited. Leaving the inline source re-parses it (valid image -> image node,
+  invalid -> text); a source with `!` added before a link becomes an image.
+  The picker writes through `api.image.place` and selects the resulting alt
+  text. `EditorArea`, `EditorPane`, `pane-editors.ts` and
+  `useImageInsert.ts` carry the `pickImage` hook; the Chinese labels are in
+  `zh-ui.ts`.
+- **Multi-window settings and zoom.** Settings writes from the main window,
+  standalone `SettingsWindow`, `AboutWindow`, `SettingsDialog`, every settings
+  pane (`AppearancePane`, `DebugPane`, `DocThemePane`, `EditorPane`,
+  `ShortcutsPane`, shared `props.ts` and `paneWriter`) and the appearance,
+  chrome, doc-theme, status-bar and zoom hooks send nested partial patches
+  through `bridge/settings-patch.ts` and `api.settings.patch`. Standalone
+  windows listen for `nota:settings-changed`, so a field written by one window
+  no longer reverts a concurrent zoom or appearance change from another
+  window. `useZoom` applies only the latest requested interface zoom factor and
+  persists `appearance.zoom` (or `ui_font_size` plus
+  `appearance.custom_font_size` for document text size) as a partial patch.
+- **Math preview shadow.** Floating math previews use layered ambient,
+  mid-range and contact drop shadows in the Core `math.css` rule so the shadow
+  covers the whole floating surface, including arrow and rounded edges.
+- **Link and settings panes.** The link command preserves selected text when
+  the label field is blank; Preferences panes show the current page only after
+  partial writes and keep unrelated settings intact.

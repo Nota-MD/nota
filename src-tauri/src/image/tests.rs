@@ -188,6 +188,33 @@ fn actions_requiring_a_document_directory_reject_unsaved_documents() {
 }
 
 #[test]
+fn custom_image_paths_expand_filename_placeholders() {
+    assert_eq!(
+        target_directory(
+            A::CopyToCustom,
+            Some(&document_directory()),
+            Some("笔记"),
+            "./${filename}.assets"
+        )
+        .unwrap(),
+        Some(PathBuf::from("/home/u/文档/./笔记.assets"))
+    );
+    assert_eq!(
+        target_directory(
+            A::CopyToCustom,
+            Some(&document_directory()),
+            Some("笔记"),
+            "./assets/$(filename)"
+        )
+        .unwrap(),
+        Some(PathBuf::from("/home/u/文档/./assets/笔记"))
+    );
+    let e = target_directory(A::CopyToCustom, Some(&document_directory()), None, "./${filename}")
+        .unwrap_err();
+    assert!(e.to_string().contains("cannot be resolved"), "unexpected error: {e}");
+}
+
+#[test]
 fn custom_image_path_requires_a_nonempty_value() {
     let e = target_directory(
         A::CopyToCustom,

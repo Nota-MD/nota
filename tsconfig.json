@@ -20,7 +20,8 @@
     "noUncheckedIndexedAccess": true,
 
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@nota-editor-core": ["../nota-core/src/index.ts"]
     },
     "types": ["node", "vite/client"]
   },

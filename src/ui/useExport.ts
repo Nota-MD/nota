@@ -371,7 +371,8 @@ export function useExport(w: exportWiring): exportApi {
       const text = getMarkdown();
       if (text === undefined) return;
       try {
-        const pdf = format.id === "pdf";
+        const pdf = format.id === "pdf" || format.id === "pdf-latex" || format.id === "pdf-typst";
+        const nativePdfShortcut = format.id === "pdf";
         const printThemeCss = pdf ? await readThemeCss() : undefined;
         const html = pdf
           ? await exportHtml(text, {
@@ -381,7 +382,7 @@ export function useExport(w: exportWiring): exportApi {
               title: doc.title,
             })
           : null;
-        if (pdf && (await api.print.supported())) {
+        if (nativePdfShortcut && (await api.print.supported())) {
           const backend = await api.print.backend();
           if (backend === "native" || backend === "native-preview") {
             await api.print.system({

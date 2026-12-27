@@ -183,6 +183,20 @@ export function EditorPane({ settings, onChange }: PaneProps) {
         </SettingRow>
       </SettingsGroup>
 
+      <SettingsGroup title={t("Editing core")}>
+        <SettingRow
+          label={t("Use the Typora-compatible editing core")}
+          description={t(
+            "Uses the source-first core with Typora 1.x style DOM, native theme compatibility and the new export pipeline. The classic core keeps Knuth-Plass line breaking.",
+          )}
+        >
+          <Toggle
+            checked={e.source_first_core ?? false}
+            onChange={(source_first_core) => write({ source_first_core })}
+          />
+        </SettingRow>
+      </SettingsGroup>
+
       <SettingsGroup title={t("Auto pair")}>
         <SettingRow label={t("Pair brackets, quotes and Markdown markers while typing")}>
           <Toggle checked={e.auto_pair} onChange={(auto_pair) => write({ auto_pair })} />
@@ -229,8 +243,8 @@ export function EditorPane({ settings, onChange }: PaneProps) {
             checked={smoothCaretEnabled}
             onChange={(smooth_caret) =>
               onChange({
-                editor: { ...e, smooth_caret },
-                appearance: { ...settings.appearance, smooth_caret },
+                editor: { smooth_caret },
+                appearance: { smooth_caret },
               })
             }
           />

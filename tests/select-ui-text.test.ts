@@ -36,7 +36,7 @@ testCase("the developer page exposes a persistent switch", () => {
   const pane = readFileSync(`${process.cwd()}/src/ui/settings/panes/DebugPane.tsx`, "utf8");
   assertion(pane.includes('t("Selectable interface text")'), "the developer page lacks the switch label");
   assertion(pane.includes("settings.general.select_ui_text"), "the switch does not read the setting");
-  assertion(pane.includes("general: { ...settings.general, select_ui_text }"), "the switch does not write the setting");
+  assertion(pane.includes("general: { select_ui_text }"), "the switch does not write the setting");
 });
 
 testCase("Rust defaults the setting off and backfills old configurations", () => {

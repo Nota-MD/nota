@@ -56,7 +56,7 @@ pub(crate) fn append_latex_layout_args(
     format: Format,
     layout: Option<ExportPageLayout>,
 ) {
-    if !matches!(format, Format::Latex | Format::Pdf) {
+    if !matches!(format, Format::Latex | Format::Pdf | Format::PdfLatex) {
         return;
     }
     let Some(layout) = layout else {

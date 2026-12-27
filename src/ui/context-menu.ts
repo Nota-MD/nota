@@ -173,6 +173,11 @@ function imageMenuItems(
       needsDoc: true,
     },
     {
+      id: "image.copyContent",
+      label: t("Copy Image Content"),
+      needsDoc: true,
+    },
+    {
       id: "image.zoom",
       label: t("Zoom Image"),
       needsDoc: true,
@@ -201,6 +206,11 @@ function imageMenuItems(
           checkable: true,
         },
       ],
+    },
+    {
+      id: "image.delete",
+      label: t("Delete Image"),
+      needsDoc: true,
     },
     {
       id: "image.deleteFile",

@@ -34,7 +34,7 @@
 
 import type { ComponentProps, Dispatch, SetStateAction } from "react";
 
-import type { Document, Settings, ViewMode } from "@/bridge/ipc";
+import type { Document, Settings, SettingsPatch, ViewMode } from "@/bridge/ipc";
 import type { CommandState } from "@nota-md/core/editor/command-state";
 import type { StatusMetric } from "@/bridge/types-settings";
 import type { SelectionSnapshot } from "@nota-md/core/editor/caret-snapshot";
@@ -48,7 +48,7 @@ export function useStatusBar(wiring: {
 
   settings: Settings | null;
 
-  updateSettings: (patch: Partial<Settings>) => Promise<void>;
+  updateSettings: (patch: SettingsPatch) => Promise<void>;
 
   viewMode: ViewMode;
 
@@ -137,7 +137,7 @@ export function useStatusBar(wiring: {
 
     onPickMetric: (m: StatusMetric) => {
       if (!settings) return;
-      void updateSettings({ appearance: { ...settings.appearance, status_metric: m } });
+      void updateSettings({ appearance: { status_metric: m } });
     },
 
 
@@ -158,7 +158,6 @@ export function useStatusBar(wiring: {
       if (!settings) return;
       void updateSettings({
         editor: {
-          ...settings.editor,
           ...(fill.open2 === undefined ? {} : { spellcheck: fill.open2 }),
           ...(fill.language === undefined ? {} : { spellcheck_langs: fill.language }),
         },

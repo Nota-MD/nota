@@ -7475,3 +7475,36 @@ The release process builds Windows x64 and ARM64 setup and portable packages,
 Linux x86_64 and ARM64 DEB/RPM/AppImage packages, and unsigned macOS Intel and
 Apple Silicon DMGs. The source tree no longer triggers the shared Cargo cache
 auto-clean warning.
+
+## Markdown conformance and image draft E2E (2026-12-26)
+
+`e2e/main.ts` mounts the suites from `e2e/conformance.ts` and
+`e2e/conformance-data.ts` on the real E2E editor page. Run focused groups while
+iterating and the full gate before release:
+
+```sh
+NOTA_E2E_ONLY="markdown round-trip" npm run test:e2e
+NOTA_E2E_ONLY="markdown semantics" npm run test:e2e
+NOTA_E2E_ONLY="editor command" npm run test:e2e
+NOTA_E2E_ONLY="clipboard paste" npm run test:e2e
+NOTA_E2E_ONLY="find and replace" npm run test:e2e
+NOTA_E2E_ONLY="history:" npm run test:e2e
+npm run test:e2e
+npm run test:webkit
+```
+
+The conformance groups cover Markdown round-trip serialization, DOM semantics
+(tables, task items, math, alerts, footnotes, front matter, references,
+breaks, HTML and nested containers), editor commands, clipboard paste, find and
+replace, and undo/redo. `e2e/webkit.mjs` additionally exercises the V1-style
+inline image source row: complete `![alt](...)` parsing, empty-destination
+buttons, editing raw Markdown inline, leaving/blurring to re-parse, and the
+local-image picker. Unit-level image fixtures are in Core
+`tests/image-source.test.ts` and Shell `tests/video-view.test.ts`; settings
+patch/zoom coverage is in `tests/settings-persistence.test.ts`,
+`tests/zoom-scope.test.ts` and `tests/zoom-gestures.test.ts`.
+
+Verification on 2026-12-26: the full Chromium E2E suite passed 425/425 and the
+WebKitGTK suite passed 31/31 under Xvfb. Core frontend suites, Shell frontend
+suites, `npx tsc --noEmit`, `npm run verify:light` and
+`bash tools/doc-sync-check.sh` also passed.

@@ -48,6 +48,8 @@ import { pandocApi, printApi } from "./ipc-export";
 import { languageDevApi, languagePacksApi } from "./ipc-language-dev";
 
 export * from "./types";
+import type { SettingsPatch } from "./settings-patch";
+export type { SettingsPatch } from "./settings-patch";
 export { events, on } from "./ipc-events";
 
 
@@ -319,7 +321,7 @@ export const api = {
   settings: {
     get: () => invoke<Settings>("nota_settings_get"),
     set: (settings: Settings) => invoke<void>("nota_settings_set", { settings }),
-    patch: (patch: Partial<Settings>) => invoke<Settings>("nota_settings_patch", { patch }),
+    patch: (patch: SettingsPatch) => invoke<Settings>("nota_settings_patch", { patch }),
     completeOnboarding: () =>
       invoke<Settings>("nota_settings_complete_onboarding"),
     exportInventory: () =>
@@ -453,8 +455,8 @@ export const api = {
 
 
   image: {
-    place: (docId: DocId | null, source: ImageSourceArg) =>
-      invoke<ImagePlaced>("nota_image_place", { docId, source }),
+    place: (docId: DocId | null, source: ImageSourceArg, copyTo?: string | null) =>
+      invoke<ImagePlaced>("nota_image_place", { docId, source, copyTo }),
 
     dataUrl: (path: string) => invoke<string>("nota_image_data_url", { path }),
     copyFile: (source: string, target: string) =>

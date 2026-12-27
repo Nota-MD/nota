@@ -7,8 +7,10 @@ import {
   type DocId,
   type Document,
   type Settings,
+  type SettingsPatch,
   type TreeNode,
 } from "@/bridge/ipc";
+import { mergeSettingsPatch } from "@/bridge/settings-patch";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
 import { useFileKind } from "@/ui/useFileKindMode";
 import type { EditorPaneHandle } from "@/ui/EditorPane";
@@ -308,23 +310,32 @@ export default function App() {
 
   }, [refreshTree]);
 
+  const settingsRef = useRef<Settings | null>(null);
+  settingsRef.current = settings;
+  const settingsWriteQueue = useRef<Promise<void>>(Promise.resolve());
   const updateSettings = useCallback(
-    async (patch: Partial<Settings>) => {
-      if (!settings) return;
-      const previous = settings;
-      const next = { ...settings, ...patch };
-      setSettings(next);
-      try {
-        const saved = await api.settings.patch(patch);
-        setSettings(saved);
-
-        void refreshDocs();
-      } catch (e) {
-        setSettings(previous);
-        toast(t("Could not save the settings: {0}", String(e)), "error");
-      }
+    (patch: SettingsPatch) => {
+      const current = settingsRef.current;
+      if (!current) return Promise.resolve();
+      const previous = current;
+      setSettings((value) =>
+        value ? mergeSettingsPatch<Settings>(value, patch) : mergeSettingsPatch<Settings>(current, patch),
+      );
+      const task = settingsWriteQueue.current.then(async () => {
+        try {
+          const saved = await api.settings.patch(patch);
+          settingsRef.current = saved;
+          setSettings(saved);
+          void refreshDocs();
+        } catch (e) {
+          setSettings(previous);
+          toast(t("Could not save the settings: {0}", String(e)), "error");
+        }
+      });
+      settingsWriteQueue.current = task.catch(() => {});
+      return task;
     },
-    [settings, toast, refreshDocs],
+    [toast, refreshDocs],
   );
 
   //
@@ -420,7 +431,7 @@ export default function App() {
 
   const { run, insertLink } = useEditorCommands({ editorRef, askLink, toast });
 
-  const { insertImageLike, dropOneImage, pasteClipboardImage } = useImageInsert({
+  const { insertImageLike, pickImageForEditor, dropOneImage, pasteClipboardImage } = useImageInsert({
     run,
     docId: activeId,
 
@@ -688,7 +699,7 @@ export default function App() {
             onResize={(width) => {
               if (settings) {
                 void updateSettings({
-                  appearance: { ...settings.appearance, sidebar_width: width },
+                  appearance: { sidebar_width: width },
                 });
               }
             }}
@@ -725,6 +736,7 @@ export default function App() {
               disabledCommands,
               menuChecks,
               insertImageLike,
+              pickImage: pickImageForEditor,
               onSelectionSnapshot: setSelectionSnapshot,
               documentApi,
               onTextCounts: liveTextCounts.report,
@@ -772,7 +784,7 @@ export default function App() {
               open={dockOpen}
               plugins={plugins} panels={panels} focusRequest={panelFocus} onOpenFull={openPanelFull}
               prepareDocument={plugin.prepareDocument}
-              messageTask={trustTable} onResize={(width: number) => void updateSettings({ appearance: { ...settings!.appearance, dock_width: width } })} onCollapse={() => setDockOpen(false)}
+              messageTask={trustTable} onResize={(width: number) => void updateSettings({ appearance: { dock_width: width } })} onCollapse={() => setDockOpen(false)}
 
               onCall={invokePlugin}
               askPrompt={askPrompt}
@@ -792,7 +804,7 @@ export default function App() {
           onImportLanguagePack={() => void importLanguagePack()}
           onExportLanguagePack={() => void exportLanguagePack()}
           debugMode={settings?.general.debug_mode ?? false} initialSection={settingsWindow.initialSection} />
-        {aboutOnly && <StandaloneAboutWindow debugMode={settings?.general.debug_mode ?? false} onSetDebugMode={(enabled) => settings && void updateSettings({ general: { ...settings.general, debug_mode: enabled } })} />}
+        {aboutOnly && <StandaloneAboutWindow debugMode={settings?.general.debug_mode ?? false} onSetDebugMode={(enabled) => settings && void updateSettings({ general: { debug_mode: enabled } })} />}
         <LanguageDevLayer
           settings={settings}
           reportError={(message) => toast(message, "error")}
@@ -805,7 +817,7 @@ export default function App() {
           pandocGateActions={pandocGateActions}
           debugMode={settings?.general.debug_mode ?? false}
           windowPresentation={settings?.appearance.settings_window_style ?? "embedded"}
-          onSetDebugMode={(enabled) => settings && void updateSettings({ general: { ...settings.general, debug_mode: enabled } })}
+          onSetDebugMode={(enabled) => settings && void updateSettings({ general: { debug_mode: enabled } })}
           firstRunSeen={settings?.general.onboarding_seen ?? true}
           commandPalette={dialog.commandPaletteOpen ? { menus: menu, disabled: disabledCommands, checks: menuChecks, themes, currentTheme: slot.id, onPick: onNativePick, onClose: dialog.closeCommandPalette } : null}
         />

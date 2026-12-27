@@ -446,8 +446,13 @@ fn build_args(
         args.push(format!("--resource-path={}", dir.display()));
     }
 
-    if format == Format::Pdf {
-        if let Some(engine) = engine {
+    if format.is_pdf() {
+        let chosen = match format {
+            Format::PdfLatex => Some("xelatex"),
+            Format::PdfTypst => Some("typst"),
+            _ => engine,
+        };
+        if let Some(engine) = chosen {
             args.push(format!("--pdf-engine={engine}"));
         }
     }

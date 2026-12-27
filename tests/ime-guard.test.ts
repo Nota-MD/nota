@@ -95,8 +95,7 @@ testCase("capture-phase inner-editor shortcuts yield to IME composition", () => 
   const guarded = [
     ["node_modules/@nota-md/core/src/editor/math-view.ts", "editor.view.composing"],
     ["node_modules/@nota-md/core/src/editor/diagram-view.ts", "editor.view.composing"],
-    ["node_modules/@nota-md/core/src/editor/video-view.ts", "event.isComposing || event.keyCode === 229"],
-    ["node_modules/@nota-md/core/src/editor/image-markdown-input.ts", "event.keyCode === 229"],
+    ["node_modules/@nota-md/core/src/editor/image-source-edit.ts", "event.keyCode === 229"],
     ["node_modules/@nota-md/core/src/editor/html-block-view.ts", "event.isComposing || event.keyCode === 229"],
   ] as const;
   for (const [file, marker] of guarded) {

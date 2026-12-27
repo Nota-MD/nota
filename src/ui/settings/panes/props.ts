@@ -24,14 +24,14 @@
 
 
 
-import type { DocThemeInfo, Settings, UiStyleInfo } from "@/bridge/ipc";
+import type { DocThemeInfo, Settings, SettingsPatch, UiStyleInfo } from "@/bridge/ipc";
 import type { MenuSpec } from "@/ui/commands";
 
 export interface PaneProps {
   settings: Settings;
   settingsPresentation: "embedded" | "full";
 
-  onChange: (patch: Partial<Settings>) => void | Promise<void>;
+  onChange: (patch: SettingsPatch) => void | Promise<void>;
 
   docThemes: DocThemeInfo[];
 
@@ -128,13 +128,13 @@ export type PageKey =
 
 
 export function paneWriter<K extends PageKey>(
-  settings: Settings,
-  onChange: (patch: Partial<Settings>) => void | Promise<void>,
+  _settings: Settings,
+  onChange: (patch: SettingsPatch) => void | Promise<void>,
   page: K,
 ): (partial: Partial<Settings[K]>) => void | Promise<void> {
   return (partial) =>
 
 
 
-    onChange({ [page]: { ...settings[page], ...partial } } as Partial<Settings>);
+    onChange({ [page]: partial } as SettingsPatch);
 }

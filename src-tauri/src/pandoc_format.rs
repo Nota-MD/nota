@@ -7,6 +7,9 @@ pub(crate) enum Format {
     Rtf,
     Epub,
     Latex,
+    Typst,
+    PdfLatex,
+    PdfTypst,
     Odt,
     Opml,
     MediaWiki,
@@ -22,6 +25,9 @@ impl Format {
             "rtf" => Self::Rtf,
             "epub" => Self::Epub,
             "latex" => Self::Latex,
+            "typst" => Self::Typst,
+            "pdf-latex" => Self::PdfLatex,
+            "pdf-typst" => Self::PdfTypst,
             "odt" => Self::Odt,
             "opml" => Self::Opml,
             "mediawiki" => Self::MediaWiki,
@@ -38,6 +44,9 @@ impl Format {
             Self::Rtf => "rtf",
             Self::Epub => "epub",
             Self::Latex => "latex",
+            Self::Typst => "typst",
+            Self::PdfLatex => "pdf",
+            Self::PdfTypst => "pdf",
             Self::Odt => "odt",
             Self::Opml => "opml",
             Self::MediaWiki => "mediawiki",
@@ -53,6 +62,9 @@ impl Format {
             Self::Rtf => "rtf",
             Self::Epub => "epub",
             Self::Latex => "latex",
+            Self::Typst => "typst",
+            Self::PdfLatex => "pdf-latex",
+            Self::PdfTypst => "pdf-typst",
             Self::Odt => "odt",
             Self::Opml => "opml",
             Self::MediaWiki => "mediawiki",
@@ -68,12 +80,19 @@ impl Format {
             Self::Rtf => "rtf",
             Self::Epub => "epub",
             Self::Latex => "tex",
+            Self::Typst => "typ",
+            Self::PdfLatex => "pdf",
+            Self::PdfTypst => "pdf",
             Self::Odt => "odt",
             Self::Opml => "opml",
             Self::MediaWiki => "wiki",
             Self::Rst => "rst",
             Self::Textile => "textile",
         }
+    }
+
+    pub(crate) fn is_pdf(self) -> bool {
+        matches!(self, Self::Pdf | Self::PdfLatex | Self::PdfTypst)
     }
 
     pub(crate) fn display_name(self) -> &'static str {
@@ -83,6 +102,9 @@ impl Format {
             Self::Rtf => "RTF",
             Self::Epub => "EPUB",
             Self::Latex => "LaTeX",
+            Self::Typst => "Typst",
+            Self::PdfLatex => "PDF (LaTeX)",
+            Self::PdfTypst => "PDF (Typst)",
             Self::Odt => "OpenDocument",
             Self::Opml => "OPML",
             Self::MediaWiki => "MediaWiki",
@@ -92,12 +114,15 @@ impl Format {
     }
 }
 
-pub(crate) const ALL: [Format; 10] = [
+pub(crate) const ALL: [Format; 13] = [
     Format::Pdf,
+    Format::PdfLatex,
+    Format::PdfTypst,
     Format::Docx,
     Format::Rtf,
     Format::Epub,
     Format::Latex,
+    Format::Typst,
     Format::Odt,
     Format::Opml,
     Format::MediaWiki,
@@ -127,13 +152,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn ten_formats_have_matching_names_and_extensions() {
+    fn formats_have_matching_names_and_extensions() {
         let table = [
             ("pdf", "pdf", "pdf"),
+            ("pdf-latex", "pdf", "pdf"),
+            ("pdf-typst", "pdf", "pdf"),
             ("docx", "docx", "docx"),
             ("rtf", "rtf", "rtf"),
             ("epub", "epub", "epub"),
             ("latex", "latex", "tex"),
+            ("typst", "typst", "typ"),
             ("odt", "odt", "odt"),
             ("opml", "opml", "opml"),
             ("mediawiki", "mediawiki", "wiki"),
@@ -151,7 +179,7 @@ mod tests {
 
         let table = format_table();
         assert_eq!(table.len(), ALL.len());
-        assert_eq!(table.len(), 10);
+        assert_eq!(table.len(), 13);
         for info in &table {
             let f = Format::from_id(&info.id)
                 .unwrap_or_else(|| panic!("table contains unknown format {}", info.id));

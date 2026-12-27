@@ -104,10 +104,7 @@ export function DocThemePane({
   const chooseTheme = (id: string) => {
     if (darkDedicatedTheme) {
       onChange({
-        appearance: {
-          ...settings.appearance,
-          dark_document_theme: id,
-        },
+        appearance: { dark_document_theme: id },
       });
     } else {
       onChange({ document_theme: id });

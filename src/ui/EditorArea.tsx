@@ -62,6 +62,7 @@ export interface EditorAreaWiring {
 
 
   insertImageLike: () => Promise<void>;
+  pickImage: () => Promise<{ src: string; alt?: string } | null>;
 
   onSelectionSnapshot: (snapshot: SelectionSnapshot | null) => void;
 
@@ -87,7 +88,7 @@ export interface EditorAreaWiring {
 export function EditorArea({ wiring }: { wiring: EditorAreaWiring }) {
   const t = useT();
   const { mainArea, cellStyleConvertBar, editor, activeDoc, settings, viewMode, focusMode, typewriter, onlyReadMode } = wiring;
-  const { cellStyleConvertBarOpen, commandState, setCommandState, runCommand, runMenuCommand, disabledCommands, menuChecks, insertImageLike, onSelectionSnapshot, refreshDocs, toast } =
+  const { cellStyleConvertBarOpen, commandState, setCommandState, runCommand, runMenuCommand, disabledCommands, menuChecks, insertImageLike, pickImage, onSelectionSnapshot, refreshDocs, toast } =
     wiring;
   const {
     documentApi,
@@ -250,12 +251,14 @@ export function EditorArea({ wiring }: { wiring: EditorAreaWiring }) {
           physics={settings?.enable_physics ?? false}
 
 
+          pickImage={pickImage}
           emoji={settings?.editor?.emoji_autocomplete ?? false}
           autoPair={settings?.editor?.auto_pair ?? false}
           htmlTagAutocomplete={settings?.editor?.html_tag_autocomplete ?? true}
           keyboardExperience={settings?.editor?.keyboard_experience ?? true}
           defaultIndent={settings?.editor?.default_indent ?? 2}
           knuthPlass={settings?.editor?.knuth_plass ?? true}
+          sourceFirstCore={settings?.editor?.source_first_core}
           sourceOverflow={settings?.editor?.source_overflow ?? "wrap"}
           vimInput={plugin.editorInput}
           onVimCommand={(command) => {

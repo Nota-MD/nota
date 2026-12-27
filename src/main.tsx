@@ -144,6 +144,7 @@ if (!root) {
 
   throw new Error(t("No #root mount point; was index.html broken?"));
 }
+const mount = root;
 
 
 window.setTimeout(() => {
@@ -194,11 +195,19 @@ window.setTimeout(() => {
 
 
 
-ReactDOM.createRoot(root).render(
-  <React.StrictMode>
-    <>
-      <App />
-      <ZoomHud />
-    </>
-  </React.StrictMode>,
-);
+async function start(): Promise<void> {
+  if (import.meta.env.DEV && !("__TAURI_INTERNALS__" in window)) {
+    const { installBrowserDevBridge } = await import("./bridge/browser-dev");
+    await installBrowserDevBridge();
+  }
+  ReactDOM.createRoot(mount).render(
+    <React.StrictMode>
+      <>
+        <App />
+        <ZoomHud />
+      </>
+    </React.StrictMode>,
+  );
+}
+
+void start();

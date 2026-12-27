@@ -11,6 +11,7 @@ import type { Settings } from "@/bridge/types";
 import { createEditor, type EditorHandle } from "@nota-md/core/editor/create";
 import type { NotaCoreHost } from "@nota-md/core/editor/core-host";
 import { createSourceEditor } from "@nota-md/core/editor/source";
+import { createConformanceTests } from "./conformance";
 import { applyDocTheme } from "@/styles/doc-theme";
 import { imageOnlyFromClipboardHtml } from "@/ui/useImageInsert";
 import { PanelMarkdown } from "@/ui/panel-markdown";
@@ -106,6 +107,7 @@ function resetMockClipboard(): void {
   mockClipboardHtml = "";
 }
 const imagePreviewReads: string[] = [];
+let pickedImageResult: { src: string; alt?: string } | null = null;
 const webviewZoomValues: number[] = [];
 const imagePreviewDataUrl =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z8WQAAAAASUVORK5CYII=";
@@ -133,6 +135,7 @@ const e2eCoreHost: NotaCoreHost = {
     if (path.includes("%20")) throw new Error("escaped path is absent");
     return imagePreviewDataUrl;
   },
+  pickImage: async () => pickedImageResult,
 };
 mockIPC((command, arguments2) => {
   if (command === "nota_spell_check") return [];
@@ -6819,82 +6822,215 @@ const tests: Array<{ name: string; run: () => Promise<void> }> = [
     },
   },
   {
-    name: "Typora regression: typing an auto-paired image destination creates an image node",
+    name: "image Markdown waits for the closing parenthesis and shows V1 source buttons",
     async run() {
-      await mount("", {
-        autoPair: true,
-        keyboardExperience: true,
-      });
-      await typeText("![图片](/home/lqy/图片/头像.jpg");
-      await sleep(340);
-      await waitFor<HTMLElement>(".nota-image");
+      await mount("", { autoPair: false });
+      await typeText("![github](");
+      await nextFrames(3);
+      assertEqual(document.querySelector(".nota-image"), null, "incomplete opener became an image");
+      assertEqual(serialized(), "![github](", "incomplete image source changed");
+      await typeText(")");
+      await nextFrames(3);
+      const draft = await waitFor<HTMLElement>(".nota-image.is-draft");
+      const inputButton = await waitFor<HTMLButtonElement>(".nota-image-draft-input");
+      await waitFor<HTMLButtonElement>(".nota-image-draft-pick");
+      assertEqual(inputButton.textContent, "Enter image path", "source button label");
       assertEqual(
-        serialized(),
-        "![图片](/home/lqy/图片/头像.jpg)",
-        "image Markdown source changed during conversion",
+        draft.querySelector<HTMLElement>(".nota-image-draft-before")?.textContent,
+        "![github](",
+        "draft prefix",
       );
       assertEqual(
-        document.querySelector(".nota-explicit-link-draft-label"),
-        null,
-        "image syntax was mistaken for a link draft",
+        draft.querySelector<HTMLElement>(".nota-image-draft-after")?.textContent,
+        ")",
+        "draft suffix",
+      );
+      assertEqual(serialized(), "![github]()", "empty image Markdown");
+      assertEqual(document.querySelector("input.nota-image-draft-src"), null, "draft input field remained");
+      assertEqual(document.querySelector(".nota-image-draft-src"), null, "draft input field remained");
+      assertEqual(document.querySelector(".nota-media-delete"), null, "delete control remained");
+      const brokenImage = draft.querySelector<HTMLImageElement>("img");
+      assert(brokenImage, "draft image element missing");
+      assertEqual(brokenImage.hidden, true, "empty image element is not hidden");
+      assertEqual(
+        getComputedStyle(brokenImage).display,
+        "none",
+        "empty image alt text is visible",
+      );
+
+      await mount("", { autoPair: true });
+      await typeText("![github]()");
+      await nextFrames(3);
+      await waitFor<HTMLElement>(".nota-image.is-draft");
+      assertEqual(serialized(), "![github]()", "auto-paired empty image Markdown");
+      assertEqual(
+        document.activeElement?.classList.contains("nota-image-btn") ?? false,
+        false,
+        "empty image buttons stole focus",
+      );
+
+      await mount("![github]()");
+      await waitFor<HTMLElement>(".nota-image.is-draft");
+      assertEqual(serialized(), "![github]()", "loaded empty image Markdown");
+      assertEqual(
+        document.activeElement?.classList.contains("nota-image-btn") ?? false,
+        false,
+        "loaded empty image stole focus",
       );
     },
   },
   {
-    name: "Typora regression: an invalid image source leaves image mode without a stale warning",
+    name: "empty image input button edits the raw Markdown source inline",
+    async run() {
+      await mount("![github]()");
+      const inputButton = await waitFor<HTMLButtonElement>(".nota-image-draft-input");
+      inputButton.click();
+      await nextFrames(4);
+      const source = await waitFor<HTMLElement>(".nota-image-source-text");
+      assertEqual(source.textContent, "![github]()", "inline image source");
+      assertEqual(document.querySelector(".nota-image"), null, "image stayed beside source");
+      assertEqual(document.querySelector("textarea.nota-image-source"), null, "textarea source remained");
+      assertEqual(serialized(), "![github]()", "inline source changed Markdown");
+      await typeText("/tmp/loaded.png");
+      await nextFrames(3);
+      assertEqual(serialized(), "![github](/tmp/loaded.png)", "edited image source Markdown");
+      editor!.restoreSelection({ anchor: 1, head: 1 });
+      await nextFrames(4);
+      await sleep(60);
+      const img = await waitFor<HTMLImageElement>(".nota-image img");
+      assertEqual(img.getAttribute("src"), imagePreviewDataUrl, "edited image preview");
+      assertEqual(serialized(), "![github](/tmp/loaded.png)", "committed image Markdown");
+    },
+  },
+  {
+    name: "image draft picker fills the source and selects alt",
+    async run() {
+      pickedImageResult = { src: "/tmp/picked.png" };
+      try {
+        await mount("", { autoPair: true });
+        await typeText("![github]()");
+        const pick = await waitFor<HTMLButtonElement>(".nota-image-draft-pick");
+        await nextFrames(2);
+        pick.click();
+        await nextFrames(4);
+        await sleep(60);
+        const source = await waitFor<HTMLElement>(".nota-image-source-text");
+        assertEqual(source.textContent, "![github](/tmp/picked.png)", "picked Markdown source");
+        assertEqual(serialized(), "![github](/tmp/picked.png)", "picked Markdown");
+        const range = editor!.selectionRange();
+        assert(range, "alt selection range missing");
+        assertEqual(range.head - range.anchor, 6, "alt selection length");
+      } finally {
+        pickedImageResult = null;
+      }
+    },
+  },
+  {
+    name: "clicking an image opens inline Markdown source and hides the preview",
+    async run() {
+      const markdown =
+        "![pixel](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z8WQAAAAASUVORK5CYII=)";
+      await mount(markdown);
+      const image = await waitFor<HTMLImageElement>(".nota-image img");
+      image.dispatchEvent(
+        new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }),
+      );
+      await nextFrames(4);
+      const source = await waitFor<HTMLElement>(".nota-image-source-text");
+      assertEqual(source.textContent, markdown, "clicked image source");
+      assertEqual(document.querySelector(".nota-image"), null, "preview stayed visible while editing source");
+      assertEqual(serialized(), markdown, "clicking image changed Markdown");
+      editor!.restoreSelection({ anchor: 1, head: 1 });
+      await nextFrames(4);
+      await waitFor<HTMLImageElement>(".nota-image img");
+      assertEqual(serialized(), markdown, "leaving image source changed Markdown");
+    },
+  },
+  {
+    name: "invalid image source leaves image mode without a stale warning",
+    async run() {
+      const markdown =
+        "![pixel](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z8WQAAAAASUVORK5CYII=)";
+      await mount(markdown);
+      const image = await waitFor<HTMLImageElement>(".nota-image img");
+      image.dispatchEvent(
+        new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }),
+      );
+      await nextFrames(4);
+      const source = await waitFor<HTMLElement>(".nota-image-source-text");
+      const invalid = "!public-relations/images/头像.jpg)";
+      editor!.restoreSelection({ anchor: 2, head: 2 + (source.textContent?.length ?? 0) });
+      await nextFrames(2);
+      await typeText(invalid);
+      await nextFrames(3);
+      editor!.restoreSelection({ anchor: 1, head: 1 });
+      await nextFrames(4);
+      assertEqual(serialized(), invalid, "invalid image source was rewritten");
+      assertEqual(document.querySelector(".nota-image"), null, "invalid image stayed an image node");
+      assertEqual(document.querySelector(".nota-media-error"), null, "invalid image left a stale warning");
+    },
+  },
+  {
+    name: "typing ! before a link source turns it into an image",
+    async run() {
+      const markdown = "[github](https://example.com/a.png)";
+      await mount(markdown, { keyboardExperience: true });
+      editor!.restoreSelection({ anchor: 4, head: 4 });
+      await waitFor<HTMLElement>(".nota-link-source");
+      editor!.restoreSelection({ anchor: 2, head: 2 });
+      await nextFrames(2);
+      await typeText("!");
+      await nextFrames(3);
+      const source = await waitFor<HTMLElement>(".nota-link-source");
+      assertEqual(source.textContent, "![github](https://example.com/a.png)", "prefixed link source");
+      assertEqual(serialized(), "![github](https://example.com/a.png)", "prefixed link Markdown");
+      assertEqual(document.querySelector(".ProseMirror a[href]"), null, "prefixed link stayed rendered as an anchor");
+      const outside = document.createElement("div");
+      document.body.append(outside);
+      outside.dispatchEvent(
+        new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }),
+      );
+      await nextFrames(4);
+      outside.remove();
+      await waitFor<HTMLElement>(".nota-image");
+      assertEqual(serialized(), "![github](https://example.com/a.png)", "image Markdown after leaving source");
+      assertEqual(document.querySelector(".nota-link-source"), null, "source shell remained after conversion");
+    },
+  },
+  {
+    name: "auto-paired image Markdown becomes an image when closed or left",
+    async run() {
+      await mount("", { autoPair: true });
+      await typeText("![github](/tmp/first.png");
+      await nextFrames(4);
+      assertEqual(document.querySelector(".nota-image"), null, "in-progress image became an image node");
+      assertEqual(serialized(), "![github](/tmp/first.png)", "in-progress image source");
+      await typeText(")");
+      await nextFrames(4);
+      await waitFor<HTMLElement>(".nota-image img");
+      assertEqual(serialized(), "![github](/tmp/first.png)", "closed image Markdown");
+
+      await mount("", { autoPair: true });
+      await typeText("![github](/tmp/second.png");
+      await nextFrames(4);
+      editor!.restoreSelection({ anchor: 1, head: 1 });
+      await nextFrames(4);
+      await waitFor<HTMLElement>(".nota-image img");
+      assertEqual(serialized(), "![github](/tmp/second.png)", "left image Markdown");
+    },
+  },
+  {
+    name: "images have no hover delete control",
     async run() {
       await mount(
         "![pixel](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z8WQAAAAASUVORK5CYII=)",
       );
       const image = await waitFor<HTMLImageElement>(".nota-image img");
       image.dispatchEvent(
-        new MouseEvent("mousedown", {
-          bubbles: true,
-          cancelable: true,
-          button: 0,
-        }),
-      );
-      const source = await waitFor<HTMLTextAreaElement>(".nota-image.is-selected .nota-image-source");
-      const invalid = "!public-relations/images/头像.jpg)";
-      source.value = invalid;
-      source.dispatchEvent(
-        new InputEvent("input", {
-          bubbles: true,
-          inputType: "insertText",
-          data: ")",
-        }),
+        new MouseEvent("mouseover", { bubbles: true, cancelable: true }),
       );
       await nextFrames(3);
-      assertEqual(image.hidden, true, "invalid source kept the old image visible");
-      assertEqual(
-        document.querySelector<HTMLElement>(".nota-media-error")?.hidden,
-        true,
-        "invalid source kept the old image warning",
-      );
-
-      source.dispatchEvent(
-        new KeyboardEvent("keydown", {
-          key: "Enter",
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
-      await nextFrames(4);
-      assertEqual(
-        serialized(),
-        invalid,
-        "invalid image source was rewritten instead of returning to text",
-      );
-      assertEqual(
-        document.querySelector(".nota-image"),
-        null,
-        "invalid image source remained an image node",
-      );
-      assertEqual(
-        document.querySelector(".nota-media-error"),
-        null,
-        "invalid image source left a stale warning node",
-      );
+      assertEqual(document.querySelector(".nota-media-delete"), null, "image delete button exists");
     },
   },
   {
@@ -6920,23 +7056,6 @@ const tests: Array<{ name: string; run: () => Promise<void> }> = [
         null,
         "HTML with visible text must keep the normal rich paste path",
       );
-    },
-  },
-  {
-    name: "selected image has a direct delete control",
-    async run() {
-      await mount(
-        "![pixel](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z8WQAAAAASUVORK5CYII=)",
-      );
-      const image = await waitFor<HTMLImageElement>(".nota-image img");
-      image.dispatchEvent(
-        new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }),
-      );
-      await nextFrames();
-      const remove = await waitFor<HTMLButtonElement>(".nota-image.is-selected .nota-media-delete");
-      remove.click();
-      await nextFrames();
-      assertEqual(serialized(), "", "delete button did not remove the image node");
     },
   },
   {
@@ -9702,6 +9821,21 @@ const tests: Array<{ name: string; run: () => Promise<void> }> = [
   },
 ];
 
+tests.push(
+  ...createConformanceTests({
+    mount,
+    serialized,
+    editor: () => {
+      if (!editor) throw new Error("the editor handle is unavailable");
+      return editor;
+    },
+    view: () => editorView,
+    nextFrames,
+    pasteText,
+    waitFor,
+  }),
+);
+
 function assertValueForEasterEgg(value: unknown): asserts value {
   if (!value) throw new Error("the bazaar easter egg disappeared from the E2E bundle");
 }
@@ -9762,6 +9896,78 @@ if (new URLSearchParams(window.location.search).get("webkitProbe") === "1") {
       async pasteClipboard(text: string, html = "") {
         await pasteText(text, html);
         return serialized();
+      },
+      setPickedImage(result: { src: string; alt?: string } | null) {
+        pickedImageResult = result;
+        return true;
+      },
+      imageDraftState() {
+        const inputButton = document.querySelector<HTMLButtonElement>(
+          ".nota-image-draft-input",
+        );
+        const draft = document.querySelector<HTMLElement>(".nota-image-draft");
+        const image = document.querySelector<HTMLImageElement>(".nota-image img");
+        const source = document.querySelector<HTMLElement>(
+          ".nota-image-source-text",
+        );
+        const selection = window.getSelection();
+        return {
+          markdown: serialized(),
+          draftVisible: draft ? !draft.hidden : false,
+          draftClass: document.querySelector<HTMLElement>(".nota-image")?.className ?? "",
+          placeholder: inputButton?.textContent ?? "",
+          value: "",
+          focused: document.activeElement === inputButton,
+          before:
+            document.querySelector<HTMLElement>(".nota-image-draft-before")
+              ?.textContent ?? "",
+          after:
+            document.querySelector<HTMLElement>(".nota-image-draft-after")
+              ?.textContent ?? "",
+          imageSrc: image?.getAttribute("src") ?? "",
+          imageHidden: image?.hidden ?? true,
+          sourceValue: source?.textContent ?? "",
+          sourceStart: selection?.anchorOffset ?? -1,
+          sourceEnd: selection?.focusOffset ?? -1,
+          sourceSelection: selection?.toString() ?? "",
+          focusedTag: document.activeElement?.className ?? document.activeElement?.tagName ?? "",
+        };
+      },
+      async setImageDraftValue(value: string) {
+        const button = document.querySelector<HTMLButtonElement>(
+          ".nota-image-draft-input",
+        );
+        if (!button) return null;
+        button.click();
+        await nextFrames(3);
+        if (value) {
+          editor?.insertAtCursorPlace(value);
+          await nextFrames(4);
+        }
+        return {
+          markdown: serialized(),
+          imageSrc:
+            document.querySelector<HTMLImageElement>(".nota-image img")?.getAttribute("src") ?? "",
+          imageHidden:
+            document.querySelector<HTMLImageElement>(".nota-image img")?.hidden ?? true,
+          sourceValue:
+            document.querySelector<HTMLElement>(".nota-image-source-text")?.textContent ?? "",
+        };
+      },
+      async clickImageDraftPick() {
+        const button = document.querySelector<HTMLButtonElement>(
+          ".nota-image-draft-pick",
+        );
+        if (!button) return null;
+        button.click();
+        await nextFrames(4);
+        await sleep(40);
+        const state = (
+          window as unknown as {
+            __notaWebkitProbe: { imageDraftState: () => unknown };
+          }
+        ).__notaWebkitProbe.imageDraftState();
+        return state;
       },
       async openInlineMathSource(markdown = "$x$", options = {}) {
         await mount(markdown, options);
@@ -9839,6 +10045,7 @@ if (new URLSearchParams(window.location.search).get("webkitProbe") === "1") {
         };
       },
       markdown: serialized,
+      docJSON: () => editorView?.state.doc.toJSON() ?? null,
       html: () => document.querySelector(".ProseMirror")?.innerHTML ?? "",
       applyTheme(css: string | null) {
         applyDocTheme(css);

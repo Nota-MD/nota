@@ -791,7 +791,9 @@ export function ContextMenu(wiring: contextMenuWiring) {
           ? { createProposalPlural: [] as string[], addWordDictionary: t("Add to dictionary"), ignoreOmit: t("Ignore") }
           : null;
 
-      const contextImage = el.closest("img");
+      const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+      const pathImage = path.find((node) => node instanceof HTMLImageElement);
+      const contextImage = pathImage ?? el.closest("img");
       const onImage = contextImage instanceof HTMLImageElement ? contextImage : null;
       const hasSelection = cursor?.hasSelection ?? Boolean(window.getSelection()?.toString());
       const rows = buildRows(

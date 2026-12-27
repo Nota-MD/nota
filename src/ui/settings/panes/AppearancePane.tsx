@@ -304,7 +304,7 @@ export function AppearancePane({
             onChange={(ui_font_size) =>
               onChange({
                 ui_font_size,
-                appearance: { ...a, custom_font_size: true },
+                appearance: { custom_font_size: true },
               })
             }
           />

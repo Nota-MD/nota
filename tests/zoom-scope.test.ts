@@ -74,6 +74,10 @@ check("Ctrl+滚轮的字号档写编辑区变量，缩放档仍走 webview", () 
   contains(zoom, 'root.dataset.editorFontSize = "custom"', "滚轮字号档没有立即启用用户字号覆盖");
   contains(zoom, "getCurrentWebview().setZoom", "整体缩放没有走 webview");
   contains(zoom, 'target === "font_size"', "滚轮目标分流不见了");
+  contains(zoom, "desiredInterfaceZoom", "缩放调用没有合并到最新值");
+  contains(zoom, "applyingInterfaceZoom", "缩放调用没有串行化，旧 IPC 可能覆盖新值");
+  contains(zoom, "updateSettings({ appearance: { zoom } })", "缩放持久化又覆盖整份 appearance");
+  excludes(zoom, "latestAppearance", "缩放持久化仍读取陈旧的 appearance 快照");
 });
 
 check("双指缩放固定走整页缩放，并拦截 WebView 原生缩放", () => {
@@ -115,7 +119,7 @@ check("拖动任一编辑器字号控件都会自动启用自定义字号", () =
   const documentPane = read("src/ui/settings/panes/DocThemePane.tsx");
   contains(
     appearance,
-    "appearance: { ...a, custom_font_size: true }",
+    "appearance: { custom_font_size: true }",
     "外观页字号滑杆没有同时打开自定义字号",
   );
   excludes(

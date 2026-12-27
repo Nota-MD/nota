@@ -73,7 +73,7 @@ pub async fn nota_pandoc_export(
             note: pandoc_completion_note(kind, &warning),
         }),
 
-        Err(e) if kind == Format::Pdf => {
+        Err(e) if kind.is_pdf() => {
             let Some(html) = html else {
                 return Err(NotaError::other(format!(
                     "Pandoc could not generate a PDF: {}. This request did not include the HTML needed for Nota's built-in layout path.",
@@ -111,7 +111,7 @@ fn pandoc_completion_note(kind: Format, warning: &str) -> String {
         "{} was converted by the system Pandoc.",
         kind.display_name()
     );
-    if kind == Format::Pdf {
+    if kind.is_pdf() {
         if let Some(engine) = pandoc::find_engine() {
             s.push_str(&format!(" Layout engine: `{engine}`."));
         }

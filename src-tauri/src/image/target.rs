@@ -45,7 +45,17 @@ pub fn target_directory(
                     "No custom image path is configured; set one in image settings or choose another insert action",
                 ));
             }
-            let p = PathBuf::from(need);
+            let expanded = if need.contains("${filename}") || need.contains("$(filename)") {
+                let name = doc_stem.filter(|stem| !stem.is_empty()).ok_or_else(|| {
+                    NotaError::other(
+                        "The document has no file name, so `${filename}` cannot be resolved",
+                    )
+                })?;
+                need.replace("${filename}", name).replace("$(filename)", name)
+            } else {
+                need.to_string()
+            };
+            let p = PathBuf::from(&expanded);
             if p.is_absolute() {
                 Ok(Some(p))
             } else {

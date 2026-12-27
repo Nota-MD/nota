@@ -86,7 +86,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 
-import type { Settings, ToolbarMode } from "@/bridge/ipc";
+import type { Settings, SettingsPatch, ToolbarMode } from "@/bridge/ipc";
 import { useT } from "@/i18n";
 import { resolveChromePolicy } from "@/ui/chrome-policy";
 import type { Toast } from "@/ui/Toasts";
@@ -117,7 +117,7 @@ export interface ExternalShellWiring {
 
 export function useChromeVisibility(
   settings: Settings | null,
-  updateSettings: (patch: Partial<Settings>) => Promise<void>,
+  updateSettings: (patch: SettingsPatch) => Promise<void>,
   refs: ExternalShellWiring,
 ) {
 
@@ -262,8 +262,7 @@ export function useChromeVisibility(
   const setChrome = useCallback(
     (patch: Partial<Settings["appearance"]>) => {
       if (!settings) return;
-      const next = { ...settings.appearance, ...patch };
-      void updateSettings({ appearance: next });
+      void updateSettings({ appearance: patch });
     },
     [settings, updateSettings],
   );

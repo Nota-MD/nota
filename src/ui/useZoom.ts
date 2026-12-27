@@ -89,7 +89,7 @@
 
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import type { Settings } from "@/bridge/ipc";
+import type { Settings, SettingsPatch } from "@/bridge/ipc";
 import { events, on } from "@/bridge/ipc-events";
 import { getCurrentWebview } from "@/bridge/platform";
 import { showZoomHud } from "@/ui/zoom-hud-state";
@@ -185,24 +185,29 @@ export function pinchGestureZoomPercent(
 }
 
 let warnedZoomFailure = false;
-
-
-
-
-
-
-
+let desiredInterfaceZoom = 1;
+let applyingInterfaceZoom = false;
 
 async function applyInterfaceZoom(percent: number) {
+  desiredInterfaceZoom = clampNumber(percent, MIN_ZOOM, MAX_ZOOM, 100) / 100;
+  if (applyingInterfaceZoom) return;
+  applyingInterfaceZoom = true;
   try {
-    await getCurrentWebview().setZoom(
-      clampNumber(percent, MIN_ZOOM, MAX_ZOOM, 100) / 100,
-    );
-  } catch (e) {
-    if (!warnedZoomFailure) {
-      warnedZoomFailure = true;
-      console.warn("[nota] Could not set interface zoom (expected outside Tauri):", e);
+    while (true) {
+      const target = desiredInterfaceZoom;
+      try {
+        await getCurrentWebview().setZoom(target);
+      } catch (e) {
+        if (!warnedZoomFailure) {
+          warnedZoomFailure = true;
+          console.warn("[nota] Could not set interface zoom (expected outside Tauri):", e);
+        }
+        break;
+      }
+      if (desiredInterfaceZoom === target) break;
     }
+  } finally {
+    applyingInterfaceZoom = false;
   }
 }
 
@@ -266,7 +271,7 @@ export interface ZoomActions {
 
 export function useZoom(
   settings: Settings | null,
-  updateSettings: (patch: Partial<Settings>) => Promise<void>,
+  updateSettings: (patch: SettingsPatch) => Promise<void>,
 ): ZoomActions {
   const a = settings?.appearance ?? null;
   const initialZoom = a?.zoom ?? 100;
@@ -302,10 +307,6 @@ export function useZoom(
   const setZoomRef = useRef<(value: number) => void>(() => {});
   const applyFontSizeRef = useRef<(value: number) => void>(() => {});
 
-
-  const latestAppearance = useRef(a);
-  latestAppearance.current = a;
-
   useEffect(() => {
     if (!settingsReady) return;
     currentZoom.current = clampNumber(initialZoom, MIN_ZOOM, MAX_ZOOM, 100);
@@ -328,11 +329,7 @@ export function useZoom(
   const persistZoom = useCallback(
     (zoom: number) => {
       zoomPersistence.schedule(() => {
-
-
-        const now = latestAppearance.current;
-        if (!now) return;
-        void updateSettings({ appearance: { ...now, zoom } });
+        void updateSettings({ appearance: { zoom } });
       });
     },
     [updateSettings, zoomPersistence],
@@ -341,15 +338,9 @@ export function useZoom(
   const persistUiFontSize = useCallback(
     (ui_font_size: number) => {
       fontSizePersistence.schedule(() => {
-        const now = latestAppearance.current;
-        if (!now) return;
-
-
-
-        latestAppearance.current = { ...now, custom_font_size: true };
         void updateSettings({
           ui_font_size,
-          appearance: { ...now, custom_font_size: true },
+          appearance: { custom_font_size: true },
         });
       });
     },

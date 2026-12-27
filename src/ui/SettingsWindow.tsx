@@ -2,12 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   api,
+  events,
   on,
   type PluginInfo,
   type PluginUpdateInfo,
   type Settings,
+  type SettingsPatch,
   type trustRecord,
 } from "@/bridge/ipc";
+import { mergeSettingsPatch } from "@/bridge/settings-patch";
 import { applyLanguage, useT } from "@/i18n";
 import { MENUS } from "@/ui/commands";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
@@ -78,21 +81,46 @@ export function SettingsWindow() {
       .catch(() => {});
   }, [settings?.general.language]);
 
+  useEffect(() => {
+    let alive = true;
+    let unlisten: (() => void) | null = null;
+    void on<Settings>(events.settingsChanged, (next) => {
+      if (alive) setSettings(next);
+    }).then((stop) => {
+      if (alive) unlisten = stop;
+      else stop();
+    });
+    return () => {
+      alive = false;
+      unlisten?.();
+    };
+  }, []);
+
+  const settingsRef = useRef<Settings | null>(null);
+  settingsRef.current = settings;
+  const settingsWriteQueue = useRef<Promise<void>>(Promise.resolve());
   const updateSettings = useCallback(
-    async (patch: Partial<Settings>) => {
-      if (!settings) return;
-      const previous = settings;
-      const next = { ...settings, ...patch };
-      setSettings(next);
-      try {
-        const saved = await api.settings.patch(patch);
-        setSettings(saved);
-      } catch (error) {
-        setSettings(previous);
-        toast(t("Could not save the settings: {0}", String(error)), "error");
-      }
+    (patch: SettingsPatch) => {
+      const current = settingsRef.current;
+      if (!current) return Promise.resolve();
+      const previous = current;
+      setSettings((value) =>
+        value ? mergeSettingsPatch<Settings>(value, patch) : mergeSettingsPatch<Settings>(current, patch),
+      );
+      const task = settingsWriteQueue.current.then(async () => {
+        try {
+          const saved = await api.settings.patch(patch);
+          settingsRef.current = saved;
+          setSettings(saved);
+        } catch (error) {
+          setSettings(previous);
+          toast(t("Could not save the settings: {0}", String(error)), "error");
+        }
+      });
+      settingsWriteQueue.current = task.catch(() => {});
+      return task;
     },
-    [settings, toast],
+    [toast],
   );
 
   useAppearance(settings, updateSettings);

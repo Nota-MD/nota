@@ -62,11 +62,13 @@ import {
   automaticImageName,
   imageAddressOfPastedText,
   imageExtensionFromMime,
+  imageSliceExtension,
 } from "@nota-md/core/editor/image-kind";
 import { resolveLocalImageSourcePath } from "@nota-md/core/editor/video-view";
 import { provisionalImageSource } from "@nota-md/core/editor/image-insert-policy";
 import type { Toast } from "@/ui/Toasts";
 import { readImage } from "@/bridge/platform";
+import { open as selectTextItem } from "@/ui/file-picker";
 
 export interface InsertImageWiring {
 
@@ -88,9 +90,7 @@ export interface InsertImageWiring {
 export interface InsertImageOutputMouth {
 
   insertImageLike: () => Promise<void>;
-
-
-
+  pickImageForEditor: () => Promise<{ src: string; alt?: string } | null>;
 
 
 
@@ -170,6 +170,36 @@ export function useImageInsert(w: InsertImageWiring): InsertImageOutputMouth {
 
 
 
+  const reportImagePlacement = useCallback(
+    (r: Awaited<ReturnType<typeof api.image.place>>) => {
+      const oneSentence: Record<string, string> = {
+        copied: t("Image copied to {0}", r.src),
+        downloaded: t("Image downloaded from the web to {0}", r.src),
+        written: t("Image written to {0}", r.src),
+        existing: t("{0} already has this image, so it is referenced directly (nothing was saved twice).", r.src),
+      };
+      const speech = oneSentence[r.did];
+      if (speech) toast(speech, "info");
+      if (r.action === "copy-to-assets" && r.did === "written") {
+        toast(t("An image from the clipboard has to be written to disk first — handled as “Copy to ./assets”."), "info");
+      }
+      if (r.upload?.kind === "ok") {
+        toast(
+          r.savedTo
+            ? t("Image uploaded to {0}; the local copy stays at {1}", r.upload.url, r.savedTo)
+            : t("Image uploaded to {0}", r.upload.url),
+          "info",
+        );
+      } else if (r.upload?.kind === "failed") {
+        toast(
+          t("Automatic upload failed: {0} (the image is not lost — the document holds the local path).", r.upload.error),
+          "error",
+        );
+      }
+    },
+    [t, toast],
+  );
+
   const dropOneImage = useCallback(
     async (source: ImageSourceArg, alt: string, wantAbovePass = false) => {
 
@@ -205,38 +235,7 @@ export function useImageInsert(w: InsertImageWiring): InsertImageOutputMouth {
 
 
 
-        const oneSentence: Record<string, string> = {
-          copied: t("Image copied to {0}", r.src),
-          downloaded: t("Image downloaded from the web to {0}", r.src),
-          written: t("Image written to {0}", r.src),
-          existing: t("{0} already has this image, so it is referenced directly (nothing was saved twice).", r.src),
-        };
-        const speech = oneSentence[r.did];
-        if (speech) toast(speech, "info");
-
-
-
-        if (r.action === "copy-to-assets" && r.did === "written") {
-          toast(t("An image from the clipboard has to be written to disk first — handled as “Copy to ./assets”."), "info");
-        }
-
-
-
-
-
-        if (r.upload?.kind === "ok") {
-          toast(
-            r.savedTo
-              ? t("Image uploaded to {0}; the local copy stays at {1}", r.upload.url, r.savedTo)
-              : t("Image uploaded to {0}", r.upload.url),
-            "info",
-          );
-        } else if (r.upload?.kind === "failed") {
-          toast(
-            t("Automatic upload failed: {0} (the image is not lost — the document holds the local path).", r.upload.error),
-            "error",
-          );
-        }
+        reportImagePlacement(r);
       } catch (e) {
         if (provisional) {
           toast(
@@ -251,8 +250,32 @@ export function useImageInsert(w: InsertImageWiring): InsertImageOutputMouth {
         toast(t("Could not insert the image: {0}", String(e)), "error");
       }
     },
-    [docId, run, toast],
+    [docId, reportImagePlacement, run, toast],
   );
+
+  const pickImageForEditor = useCallback(async (): Promise<{ src: string; alt?: string } | null> => {
+    if (!docId) return null;
+    let path: string | null = null;
+    try {
+      path = await selectTextItem({
+        multiple: false,
+        directory: false,
+        filters: [{ name: t("Images"), extensions: imageSliceExtension }],
+      });
+    } catch (error) {
+      toast(t("Could not insert the image: {0}", String(error)), "error");
+      return null;
+    }
+    if (typeof path !== "string" || path.trim() === "") return null;
+    try {
+      const r = await api.image.place(docId, { kind: "path", path });
+      reportImagePlacement(r);
+      return { src: r.src };
+    } catch (error) {
+      toast(t("Could not insert the image: {0}", String(error)), "error");
+      return null;
+    }
+  }, [docId, reportImagePlacement, t, toast]);
 
 
   const receiveBelowCutPasteBoard = useCallback(
@@ -432,5 +455,5 @@ export function useImageInsert(w: InsertImageWiring): InsertImageOutputMouth {
   }, [dropOneImage, t, toast]);
   pasteClipboardImageRef.current = pasteClipboardImage;
 
-  return { insertImageLike, dropOneImage, pasteClipboardImage };
+  return { insertImageLike, pickImageForEditor, dropOneImage, pasteClipboardImage };
 }

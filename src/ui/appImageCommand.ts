@@ -53,7 +53,12 @@ export function createImageCommand({
 }): (id: string, image: HTMLImageElement) => Promise<void> {
   return async (id, image) => {
     try {
-      const source = image.dataset.notaSource ?? image.getAttribute("src") ?? "";
+      const rootNode = image.getRootNode();
+      const shadowHost = rootNode instanceof ShadowRoot ? rootNode.host : null;
+      const wrapper = (shadowHost as Element | null)?.closest<HTMLElement>(".md-image") ??
+        image.closest<HTMLElement>(".md-image");
+      const source = image.dataset.notaSource ?? wrapper?.getAttribute("data-src") ??
+        image.getAttribute("src") ?? "";
       const absolute = resolveLocalImageSourcePath(
         source,
         activeDoc?.path ?? null,
@@ -71,6 +76,23 @@ export function createImageCommand({
               String(zoom / 100),
             );
           }
+        }
+        return;
+      }
+      if (id === "image.delete") {
+        editorRef.current?.runCommand("imageRemoveSource", { oldSrc: source });
+        return;
+      }
+      if (id === "image.copyContent") {
+        try {
+          const response = await fetch(image.currentSrc || image.src);
+          const blob = await response.blob();
+          await navigator.clipboard.write([
+            new ClipboardItem({ [blob.type || "image/png"]: blob }),
+          ]);
+          toast(t("Copied to clipboard"), "success");
+        } catch {
+          toast(t("Could not copy to the clipboard."), "error");
         }
         return;
       }

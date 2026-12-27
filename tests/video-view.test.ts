@@ -38,6 +38,10 @@ import { fromMarkdown } from "mdast-util-from-markdown";
 import {
   videoExtensions,
   isVideoSource,
+  imageDraftCollapsedText,
+  imageDraftEligible,
+  imageDraftParts,
+  imageMarkdownSource,
   imageSourceSelectionRange,
   parseImageMarkdownSource,
 } from "@nota-md/core/editor/video-view";
@@ -211,160 +215,141 @@ testCase("⚠️ 内置文档主题里有那条 `video`（导出那条路全靠�
 
 group("四、图片的 Markdown 源文行");
 
-testCase("点击后显示、离开后隐藏", () => {
-  const source = read("node_modules/@nota-md/core/src/editor/video-view.ts");
-  if (!source.includes('source.className = "nota-image-source"'))
-    throw new Error("没有图片源文输入框");
-  if (!source.includes('sourceIcon.className = "nota-image-source-icon"'))
-    throw new Error("图片源文旁边没有前导图片图标");
-  if (!source.includes('initial.mediaBody.addEventListener("mousedown"'))
-    throw new Error("图片点击仍交给 ProseMirror 绘制节点选区");
-  if (!/initial\.isVideo\s*\|\|\s*!\(event instanceof MouseEvent\)\s*\|\|\s*event\.button !== 0/.test(
-    source,
-  ))
-    throw new Error("右键仍会触发图片隐藏源文的显示或隐藏");
-  if (source.includes("sourceBody?.select()"))
-    throw new Error("图片源文仍会全选并产生蓝色文本选区");
-  if (!source.includes("selectNode: () =>"))
-    throw new Error("图片没有单独的选中分支");
-  if (!source.includes('initial.dom.classList.remove("is-selected")'))
-    throw new Error("程序化选中仍会把隐藏源文打开");
-  if (!source.includes("deselectNode: ()"))
-    throw new Error("图片取消选中时没有收起源文");
+testCase("图片源码内联编辑，不创建 textarea/input", () => {
+  const view = read("node_modules/@nota-md/core/src/editor/video-view.ts");
+  const edit = read("node_modules/@nota-md/core/src/editor/image-source-edit.ts");
+  const css = read("node_modules/@nota-md/core/src/styles/video.css");
+  if (view.includes('document.createElement("textarea")'))
+    throw new Error("图片源码仍使用 textarea");
+  if (view.includes('className = "nota-image-source"'))
+    throw new Error("图片仍保留独立 textarea 源文框");
+  if (!view.includes('initial.mediaBody.addEventListener("mousedown"'))
+    throw new Error("点击图片没有进入内联源码编辑");
+  if (!view.includes("openImageSourceEdit("))
+    throw new Error("图片节点没有调用内联源码编辑器");
+  if (!edit.includes('content: "text*"'))
+    throw new Error("图片源码节点不是可编辑文本节点");
+  if (!edit.includes("contentStart + clampedStart"))
+    throw new Error("进入源码编辑时没有应用选区范围");
+  if (!css.includes(".nota-image-source-text"))
+    throw new Error("图片源码文本没有样式");
 });
 
-testCase("隐藏源文不使用输入框外框或焦点色", () => {
-  const source = read("node_modules/@nota-md/core/src/styles/video.css");
-  if (
-    !/\.nota-image-source\s*\{[\s\S]*?padding:\s*0;[\s\S]*?border:\s*0;[\s\S]*?background:\s*transparent;/s.test(
-      source,
-    )
-  )
-    throw new Error("图片源文仍带输入框外观");
-  if (
-    !/\.nota-image-source:focus-visible\s*\{[^}]*outline:\s*none;[^}]*box-shadow:\s*none;/s.test(
-      source,
-    )
-  )
-    throw new Error("图片源文聚焦时仍有轮廓");
-  if (!/\.nota-image-source\s*\{[\s\S]*?font:\s*inherit;/s.test(source))
-    throw new Error("图片源文仍使用代码字体而不是正文样式");
-  if (
-    !/\.nota-image-source\s*\{[\s\S]*?caret-color:\s*var\(--accent\);/s.test(
-      source,
-    )
-  )
-    throw new Error("图片源文没有恢复被编辑区隐藏的光标颜色");
-  if (
-    /\.nota-image-source\s*\{[\s\S]*?font-family:\s*var\(--font-mono\)/s.test(
-      source,
-    )
-  )
-    throw new Error("图片源文仍被固定为等宽字体");
-});
-
-testCase("图片源码使用可自动换行的 textarea，长地址不会被截断", () => {
+testCase("空目标显示输入图片路径与选择本地图片两个按钮", () => {
   const view = read("node_modules/@nota-md/core/src/editor/video-view.ts");
   const css = read("node_modules/@nota-md/core/src/styles/video.css");
-  if (!view.includes('document.createElement("textarea")'))
-    throw new Error("图片源码仍是单行 input");
-  if (!view.includes('source.wrap = "soft"'))
-    throw new Error("图片源码没有启用软换行");
-  if (!view.includes("resizeImageSource(initial.sourceBody)"))
-    throw new Error("图片源码没有按内容调整高度");
-  if (
-    !/\.nota-image-source\s*\{[\s\S]*?white-space:\s*pre-wrap;[\s\S]*?overflow-wrap:\s*anywhere;/s.test(
-      css,
-    )
-  )
-    throw new Error("图片源码样式不能自然换行");
-  if (
-    !/\.nota-image-source-icon\s*\{[\s\S]*?mask:\s*url\("\.\.\/assets\/icons\/nota-insert-image-symbolic\.svg"\)/s.test(
-      css,
-    )
-  )
-    throw new Error("图片源码图标没有使用主题化符号资源");
+  for (const marker of [
+    'draftBody.className = "nota-image-draft"',
+    'draftInput.className = "nota-image-btn nota-image-draft-input"',
+    'draftInput.textContent = t("Enter image path")',
+    'draftPick.className = "nota-image-btn nota-image-draft-pick"',
+    'draftPick.title = t("Select local image")',
+    "corePickImage()",
+    "openImageSourceEdit(",
+    "imageDraftParts(node)",
+  ]) {
+    if (!view.includes(marker)) throw new Error(`missing ${marker}`);
+  }
+  for (const marker of [
+    ".nota-image-draft-input",
+    ".nota-image-draft-pick",
+    ".nota-image-btn",
+  ]) {
+    if (!css.includes(marker)) throw new Error(`missing draft style ${marker}`);
+  }
+  if (view.includes('className = "nota-image-draft-src"'))
+    throw new Error("空目标仍是常驻输入框");
+  if (view.includes("placeholder ="))
+    throw new Error("空目标仍使用 placeholder 输入框");
 });
 
-testCase("点击无 alt 图片会生成名称并选中源码里的名称", () => {
-  const view = read("node_modules/@nota-md/core/src/editor/video-view.ts");
-  if (
-    !view.includes(
-      "alt: automaticImageName(stringValue(currentNode.attrs.src))",
-    )
-  )
-    throw new Error("点击图片没有生成自动名称");
-  if (
-    !view.includes("imageSourceSelectionRange(") ||
-    !view.includes("setSelectionRange(selection.start, selection.end)")
-  )
-    throw new Error("点击图片没有应用源码选择范围");
-});
-
-testCase("图片源码实时刷新；清空源码时删除整张图片", () => {
-  const view = read("node_modules/@nota-md/core/src/editor/video-view.ts");
-  if (!view.includes('source.addEventListener("input"'))
-    throw new Error("图片源码没有 input 实时监听");
-  if (!view.includes("parseImageMarkdownSource(source.value)"))
-    throw new Error("图片源码没有在输入时实时解析");
-  if (!view.includes("removeMedia();"))
-    throw new Error("清空源码时没有删除图片");
-  if (
-    !/view\.state\.tr\.delete\(\s*position,\s*position \+ node\.nodeSize\s*\)/.test(
-      view,
-    )
-  )
-    throw new Error("图片节点删除事务缺失");
-});
-
-testCase("images expose a delete control and load-failure warning", () => {
+testCase("图片不再有悬停删除按钮，隐藏图片不会被作者样式顶出来", () => {
   const view = read("node_modules/@nota-md/core/src/editor/video-view.ts");
   const css = read("node_modules/@nota-md/core/src/styles/video.css");
   const exportSource = read("node_modules/@nota-md/core/src/editor/export.ts");
-  if (!view.includes('document.createElement("button")'))
-    throw new Error("image delete control is missing");
-  if (!view.includes('className = "nota-media-delete"'))
-    throw new Error("image delete control has no stable class");
-  if (!view.includes("removeMedia();"))
-    throw new Error("image delete control does not delete the node");
+  if (view.includes("nota-media-delete"))
+    throw new Error("图片节点仍创建删除按钮");
+  if (css.includes("nota-media-delete"))
+    throw new Error("样式仍包含悬停删除按钮");
+  if (exportSource.includes("nota-media-delete"))
+    throw new Error("导出仍清理已删除的关闭按钮");
+  if (!css.includes(".nota-image > img[hidden]"))
+    throw new Error("没有显式隐藏空/失败图片，破图 alt 会露出来");
+  if (!css.includes(".nota-image.has-media-error > img"))
+    throw new Error("加载失败没有隐藏图片");
   if (!view.includes('className = "nota-media-error"'))
-    throw new Error("image load-failure warning node is missing");
+    throw new Error("图片加载失败警告节点缺失");
   if (!view.includes('addEventListener("error"'))
-    throw new Error("image load failure is not observed");
-  if (!css.includes(".nota-media-delete") || !css.includes(".nota-media-error"))
-    throw new Error("image delete and warning styles are not wired");
+    throw new Error("图片加载失败没有被监听");
+  if (!css.includes(".nota-media-error"))
+    throw new Error("图片加载失败警告没有样式");
   if (!css.includes("zoom: var(--nota-image-zoom, 1)"))
-    throw new Error("image zoom control is not wired");
-  if (
-    !exportSource.includes('".nota-media-delete"') ||
-    !exportSource.includes('".nota-media-error"')
-  )
-    throw new Error("editing-only image controls remain in export");
+    throw new Error("图片缩放样式缺失");
+  if (!view.includes("imageDraftEligible(node)"))
+    throw new Error("空目标按钮没有限制为纯 Markdown 图片");
 });
 
-testCase(
-  "switching image sources does not scroll the editor back to selection",
-  () => {
-    const view = read("node_modules/@nota-md/core/src/editor/video-view.ts");
-    equal(
-      view.includes(
-        'source.addEventListener("blur", () => commitSource(false))',
-      ),
-      true,
-      "blur still forces focus back into the editor",
-    );
-    equal(
-      view.includes("view.focus()"),
-      false,
-      "image source transitions still use scrolling focus",
-    );
-    equal(
-      view.includes("scrollIntoView()"),
-      false,
-      "image source transitions still force scrollIntoView",
-    );
-  },
-);
+testCase("图片源码与链接源码共用图片解析规则", () => {
+  const edit = read("node_modules/@nota-md/core/src/editor/image-source-edit.ts");
+  const link = read("node_modules/@nota-md/core/src/editor/link-source-reveal.ts");
+  for (const source of [edit, link]) {
+    if (!source.includes("parseImageMarkdownSource"))
+      throw new Error("源码收束时没有解析图片语法");
+  }
+  if (!link.includes("nota-inline-image-source"))
+    throw new Error("链接源码里的图片 Markdown 没有单独样式");
+  if (!link.includes("parseImageMarkdownSource(text)"))
+    throw new Error("链接源码的 DOM 修补仍会把前置 ! 拆回链接");
+});
+
+testCase("图片源码编辑不强制滚动", () => {
+  const view = read("node_modules/@nota-md/core/src/editor/video-view.ts");
+  const edit = read("node_modules/@nota-md/core/src/editor/image-source-edit.ts");
+  equal(view.includes("view.focus()"), false, "图片节点仍调用滚动聚焦");
+  equal(view.includes("scrollIntoView()"), false, "图片节点仍强制 scrollIntoView");
+  equal(edit.includes("scrollIntoView()"), false, "源码节点仍强制 scrollIntoView");
+  equal(
+    edit.includes("focus({ preventScroll: true })"),
+    true,
+    "源码节点没有阻止滚动",
+  );
+});
+
+testCase("图片源码采用内联等宽文本并保留光标颜色", () => {
+  const css = read("node_modules/@nota-md/core/src/styles/video.css");
+  if (
+    !/\.nota-image-source-text[^{}]*\{[\s\S]*?font-family:\s*var\(--font-mono\)/s.test(
+      css,
+    )
+  )
+    throw new Error("图片源码没有使用等宽字体");
+  if (
+    !/\.nota-image-source-text[^{}]*\{[\s\S]*?white-space:\s*pre-wrap;[\s\S]*?overflow-wrap:\s*anywhere;/s.test(
+      css,
+    )
+  )
+    throw new Error("图片源码没有自然换行");
+  if (
+    !/\.nota-image-source-text[^{}]*\{[\s\S]*?caret-color:\s*var\(--accent\)/s.test(
+      css,
+    )
+  )
+    throw new Error("图片源码没有恢复光标颜色");
+});
+
+testCase("源码模式下的图片语法按完整括号识别", () => {
+  const input = read("node_modules/@nota-md/core/src/editor/image-markdown-input.ts");
+  if (input.includes("explicitImageDraftAtCursor"))
+    throw new Error("仍在输入左括号时提前改写为图片");
+  if (input.includes("consumesNext"))
+    throw new Error("仍在为半截图片语法虚拟补右括号");
+  if (!input.includes("imageMarkdownMatchesInText"))
+    throw new Error("缺少完整图片语法扫描");
+  if (!input.includes("imageEditsInBlock"))
+    throw new Error("缺少按段落转换图片语法的路径");
+  if (!input.includes('selection.from < to &&'))
+    throw new Error("缺少光标在源码内时不转换的保护");
+});
 
 testCase("源文解析保留 alt、地址和可选标题", () => {
   equal(
@@ -416,6 +401,69 @@ testCase("clicking an HTML image selects its complete source", () => {
     JSON.stringify({ start: 2, end: 3 }),
     "Markdown image alt range",
   );
+});
+
+
+testCase("empty image destination becomes a draft source row", () => {
+  equal(
+    JSON.stringify(parseImageMarkdownSource("![github]()")),
+    JSON.stringify({
+      alt: "github",
+      src: "",
+      title: "",
+      syntax: "markdown",
+      zoom: 100,
+    }),
+    "empty image destination",
+  );
+  const node = {
+    attrs: {
+      src: "",
+      alt: "github",
+      title: "",
+      syntax: "markdown",
+      zoom: 100,
+      width: "",
+      height: "",
+    },
+  } as never;
+  equal(imageMarkdownSource(node), "![github]()", "draft serialization");
+  equal(imageDraftParts(node).before, "![github](", "draft prefix");
+  equal(imageDraftParts(node).after, ")", "draft suffix");
+  equal(imageDraftCollapsedText(node), "![github]", "collapsed draft");
+  equal(imageDraftEligible(node), true, "plain markdown draft");
+  equal(
+    imageDraftEligible({
+      attrs: { ...node.attrs, syntax: "html" },
+    } as never),
+    false,
+    "html image is not a draft",
+  );
+});
+
+testCase("host owns local image picking with a browser fallback", () => {
+  const host = read("node_modules/@nota-md/core/src/editor/core-host.ts");
+  if (!host.includes("pickImage?: () => Promise<NotaCorePickedImage | null>"))
+    throw new Error("Core host has no image picker callback");
+  if (!host.includes("function browserImagePicker()"))
+    throw new Error("Core host has no browser file-input fallback");
+  const shell = read("src/ui/useImageInsert.ts");
+  for (const marker of [
+    "pickImageForEditor",
+    'api.image.place(docId, { kind: "path", path })',
+  ]) {
+    if (!shell.includes(marker)) throw new Error(`missing shell image picker marker ${marker}`);
+  }
+  for (const file of [
+    "src/App.tsx",
+    "src/ui/EditorArea.tsx",
+    "src/ui/EditorPane.tsx",
+    "src/ui/pane-editors.ts",
+  ]) {
+    if (!read(file).includes("pickImage")) {
+      throw new Error(`${file} does not forward the image picker callback`);
+    }
+  }
 });
 
 testCase("HTML containing only an image uses the Markdown image model", () => {

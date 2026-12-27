@@ -41,12 +41,14 @@ export function finishEditorBootstrap(
   if (!editor) throw new Error("editor handle did not mount");
   if (rememberedSelection) editor.restoreSelection(rememberedSelection);
   else editor.focusAtStart();
-  const inputSurface = requireEditable
-    ? root.querySelector<HTMLElement>(
-        '.ProseMirror[contenteditable="true"], .ProseMirror[contenteditable="plaintext-only"], ' +
-          '.cm-content[contenteditable="true"]',
-      )
-    : root.querySelector<HTMLElement>(".ProseMirror, .cm-content");
+  const selector = requireEditable
+    ? '.ProseMirror[contenteditable="true"], .ProseMirror[contenteditable="plaintext-only"], ' +
+      '.cm-content[contenteditable="true"], .ne-editor[contenteditable="true"]'
+    : ".ProseMirror, .cm-content, .ne-editor";
+  const inputSurface =
+    root instanceof HTMLElement && root.matches(selector)
+      ? root
+      : root.querySelector<HTMLElement>(selector);
   if (!inputSurface) throw new Error("editor input surface did not mount");
   markEditorReady();
 }

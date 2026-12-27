@@ -255,6 +255,8 @@ is not obvious from a top-level directory name:
 
 ```text
 bridge/types-app-settings.ts
+bridge/browser-dev.ts
+bridge/browser-dev-settings.ts
 bridge/types-distribution.ts
 bridge/types-settings-export.ts
 bridge/types-settings.ts

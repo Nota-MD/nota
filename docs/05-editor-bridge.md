@@ -4482,3 +4482,54 @@ route through the same LaTeX renderer and completion table, but the fence
 language selector prefers an exact alias match. Mermaid-style fence creation
 now waits for Enter before replacing the paragraph. Pending headings promote to
 real heading nodes when the caret leaves their paragraph.
+
+## 2026-12-26 editor conformance and image draft behavior
+
+- **Image source editing.** `image-markdown-input.ts` scans plain text runs for
+  complete `![alt](...)` syntax and converts matches only when the selection is
+  outside the match (or on editor blur); incomplete `![alt](` remains text.
+  `video-view.ts` renders empty-destination image nodes as V1-style source rows
+  with an `Enter image path` button and folder picker, with no hover delete
+  button and explicit `[hidden]` / error hiding for the image element.
+  Clicking the image or the source button replaces the node with the editable
+  `notaImageSource` inline node from `image-source-edit.ts`, which shows the
+  full raw Markdown source (selecting alt on image click), hides the preview,
+  and re-parses on leave into an image node, a link, or plain text. The link
+  source node shares `parseImageMarkdownSource`, so prefixing `!` to a visible
+  link source `[label](url)` becomes `![label](url)` and collapses to an
+  image instead of splitting back into a link. The host `pickImage` service
+  (wired from `src/ui/useImageInsert.ts` through `pane-editors.ts` and
+  `EditorPane.tsx`) returns a placed image source or `null` without changing
+  editor policy.
+- **Markdown round-trip and paste fixes.** Inline escape atoms carry a
+  `notaEscape` marker so table cell serialization does not add a second
+  backslash; syntax hint atoms keep surrounding link marks so formatted link
+  labels remain one link; inline code fences choose a fence long enough and
+  preserve CommonMark space trimming; empty list items serialize as empty
+  paragraphs instead of `<br />`; math delimiter text keeps positions so
+  adjacent inline escapes survive; HTML paste understands task-list checkboxes
+  and treats void literal tags (`meta`, `link`, `base`, `input`) as empty so
+  they do not swallow following content.
+- **Commands, find and live TOC.** `linkSet` falls back to the selected text
+  when no label is sent. The find plugin is always installed (with a no-op
+  status sink when the host supplies no callback), so `setFind`,
+  `replaceCurrent` and `replaceAll` work in standalone/editor harnesses and
+  remain one undoable transaction. `live-toc.ts` maps each transaction step's
+  range against the document after that step, avoiding an out-of-range
+  `nodesBetween` crash when one transaction contains several shrinking
+  replacements.
+- **Settings patch path.** `api.settings.patch(SettingsPatch)` in
+  `src/bridge/ipc.ts` accepts `DeepPartial<Settings>` from
+  `src/bridge/settings-patch.ts`; the backend deep-merges patches, so editor,
+  theme, zoom and utility-window writes do not require a stale full settings
+  object. `useZoom` coalesces overlapping webview zoom calls and persists only
+  the changed fields.
+
+
+## Source-first core adapter
+
+When `editor.source_first_core` is enabled, `ui/pane-editors.ts` creates
+`ui/source-first-editor.ts` instead of the Milkdown editor. The adapter maps the
+existing `EditorHandle` methods to the source-first core and scopes the core CSS
+under `.ne-editor`. Classic core remains the default so Knuth-Plass line breaking
+stays intact.

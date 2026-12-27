@@ -21,6 +21,8 @@ export const exportTemplate: readonly ExportTemplate[] = [
 
 export const addableTemplates: readonly ExportTemplate[] = [
   { format: "pdf", name: "PDF", extension: "pdf" },
+  { format: "pdf-typst", name: "PDF (Typst)", extension: "pdf" },
+  { format: "typst", name: "Typst", extension: "typ" },
   ...exportTemplate,
 ];
 

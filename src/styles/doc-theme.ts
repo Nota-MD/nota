@@ -523,6 +523,69 @@ export function scopeDocThemeCss(
   return out.join("\n");
 }
 
+function scopeSourceFirstThemeSelector(selector: string): string {
+  const value = selector.trim();
+  if (!value) return "";
+  if (/\.typora-export(?:-content)?(?:[\s.:#[>+~,]|$)/.test(value)) return "";
+  if (value.includes(".ne-editor")) return value;
+  if (/^(?::root|html|body)(?![\w-])/i.test(value)) {
+    const mapped = value.replace(
+      /^(?::root|html|body)(?:\.typora-export(?:-content)?)?/i,
+      ".ne-editor",
+    );
+    return mapped.startsWith(".ne-editor") ? mapped : `.ne-editor ${mapped}`;
+  }
+  if (/(^|[\s>+~,(])#write(?![\w-])/.test(value)) {
+    return value.replace(/(^|[\s>+~,(])#write(?![\w-])/g, "$1.ne-editor#write");
+  }
+  return `.ne-editor ${value}`;
+}
+
+function emitSourceFirstStyleRule(rule: CSSStyleRule, out: string[]): void {
+  const selectors = splitTop(rule.selectorText)
+    .map(scopeSourceFirstThemeSelector)
+    .filter(Boolean);
+  if (selectors.length) {
+    out.push(`${selectors.join(", ")} {\n  ${rule.style.cssText}\n}`);
+  }
+}
+
+function walkSourceFirstTheme(rules: CSSRuleList, out: string[]): void {
+  for (const rule of Array.from(rules)) {
+    if (!rule) continue;
+    if (rule.type === CSSRule.STYLE_RULE) {
+      emitSourceFirstStyleRule(rule as CSSStyleRule, out);
+    } else if (rule.type === CSSRule.MEDIA_RULE) {
+      const inner: string[] = [];
+      walkSourceFirstTheme((rule as CSSMediaRule).cssRules, inner);
+      if (inner.length) out.push(`@media ${(rule as CSSMediaRule).conditionText} {\n${inner.join("\n")}\n}`);
+    } else if (rule.type === CSSRule.SUPPORTS_RULE) {
+      const inner: string[] = [];
+      walkSourceFirstTheme((rule as CSSSupportsRule).cssRules, inner);
+      if (inner.length) out.push(`@supports ${(rule as CSSSupportsRule).conditionText} {\n${inner.join("\n")}\n}`);
+    } else if (
+      rule.type === CSSRule.FONT_FACE_RULE ||
+      rule.type === CSSRule.KEYFRAMES_RULE
+    ) {
+      out.push(rule.cssText);
+    }
+  }
+}
+
+export function scopeSourceFirstThemeCss(css: string): string {
+  const cleaned = css.replace(AT_IMPORT_RE, "");
+  if (!cleaned.trim()) return "";
+  const sheet = new CSSStyleSheet();
+  try {
+    sheet.replaceSync(cleaned);
+  } catch {
+    return "";
+  }
+  const out: string[] = [];
+  walkSourceFirstTheme(sheet.cssRules, out);
+  return out.join("\n");
+}
+
 export function scopeExportedDocThemeCss(css: string): string {
   return [
     scopeDocThemeCss(css, "export"),
@@ -742,10 +805,12 @@ function paintThemeCss(css: string): string {
     return cached;
   }
   const compatibility = typoraCompatibilityCss(css);
+  const sourceFirst = scopeSourceFirstThemeCss(css);
   const painted =
     scopeDocThemeCss(css) +
     (compatibility ? `\n${compatibility}` : "") +
     `\n${codeSurfaceThemeCss(css)}` +
+    (sourceFirst ? `\n${sourceFirst}` : "") +
     `\n${SELECTION_RULE}`;
   paintedThemeCache.set(css, painted);
   while (paintedThemeCache.size > paintedThemeCacheLimit) {

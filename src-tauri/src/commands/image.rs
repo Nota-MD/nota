@@ -55,15 +55,26 @@ pub async fn nota_image_place(
     state: State<'_, AppState>,
     doc_id: Option<DocId>,
     source: ImageSourceInput,
+    copy_to: Option<String>,
 ) -> Result<PlacementResult> {
     let (document_directory, document_name) = document_location(&state, doc_id)?;
-    let rule = {
+    let mut rule = {
         let s = state
             .settings
             .lock()
             .map_err(|_| NotaError::other("The settings lock is poisoned; restart Nota"))?;
         InsertionRule::from_settings(&s.image)
     };
+    if let Some(target) = copy_to.as_deref().map(str::trim).filter(|value| !value.is_empty()) {
+        rule.action = if target == "." || target == "./" {
+            crate::settings::image::InsertImageAction::CopyToCurrentDir
+        } else {
+            rule.custom_dir = target.to_string();
+            crate::settings::image::InsertImageAction::CopyToCustom
+        };
+        rule.apply_to_local = true;
+        rule.apply_to_remote = true;
+    }
 
     let parsed_source = parse_source(source)?;
 

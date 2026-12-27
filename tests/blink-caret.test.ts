@@ -516,8 +516,8 @@ testCase("caret movement follows the smooth-caret setting", () => {
   assertValue(
     pane.includes("const smoothCaretEnabled = e.smooth_caret ?? settings.appearance.smooth_caret ?? true") &&
       pane.includes("checked={smoothCaretEnabled}") &&
-      pane.includes("editor: { ...e, smooth_caret }") &&
-      pane.includes("appearance: { ...settings.appearance, smooth_caret }"),
+      pane.includes("editor: { smooth_caret }") &&
+      pane.includes("appearance: { smooth_caret }"),
     "the smooth-caret setting has no editor Preferences control",
   );
 });

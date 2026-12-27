@@ -107,6 +107,8 @@ interface Props {
   plainText?: boolean;
 
 
+  pickImage?: () => Promise<{ src: string; alt?: string } | null>;
+
   emoji: boolean;
 
   autoPair: boolean;
@@ -117,6 +119,7 @@ interface Props {
 
   defaultIndent: number;
   knuthPlass?: boolean;
+  sourceFirstCore?: boolean;
 
   sourceOverflow: SourceOverflow;
 
@@ -194,12 +197,14 @@ export function EditorPane({
   strict,
   physics,
   plainText = false,
+  pickImage,
   emoji,
   autoPair,
   htmlTagAutocomplete,
   keyboardExperience,
   defaultIndent,
   knuthPlass = true,
+  sourceFirstCore,
   sourceOverflow,
   markdown,
   focusMode,
@@ -390,6 +395,7 @@ export function EditorPane({
   });
 
   useEffect(() => {
+    if (sourceFirstCore === undefined) return;
     const mount = mountRef.current;
     if (!mount) return;
 
@@ -477,6 +483,7 @@ export function EditorPane({
           handle = await createWysiwygEditor({
             root: mount,
             initial,
+            docId: doc.id,
             documentPath: doc.path,
             strict,
             physics,
@@ -485,8 +492,12 @@ export function EditorPane({
             autoPair: enabledAutoPair,
             htmlTagAutocomplete,
             keyboardExperience,
+            pickImage,
             defaultIndent: enabledDefaultIndent,
             knuthPlass,
+            sourceFirstCore,
+            isCancelled: () => disposed,
+            markdown,
             punctuation,
             selfActionMoreCorrect,
             emoji,
@@ -533,8 +544,8 @@ export function EditorPane({
         }
 
 
-        if (disposed) {
-          handle.destroy();
+        if (!handle || disposed) {
+          handle?.destroy();
           return;
         }
 
@@ -624,7 +635,7 @@ export function EditorPane({
 
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doc.id, mode, strict, physics, knuthPlass, plainText, inlineExtensions, autoLinks, enabledAutoPair, keyboardExperience, enabledDefaultIndent, punctuation, selfActionMoreCorrect, emoji, markdownSyntaxStyle, onlyReadMode, vimInput?.enabled]);
+  }, [doc.id, mode, strict, physics, knuthPlass, sourceFirstCore, plainText, inlineExtensions, autoLinks, enabledAutoPair, keyboardExperience, enabledDefaultIndent, punctuation, selfActionMoreCorrect, emoji, markdownSyntaxStyle, onlyReadMode, vimInput?.enabled]);
 
   useEffect(() => {
     if (handleRef.current && "setVimInput" in handleRef.current) {

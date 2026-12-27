@@ -1,6 +1,6 @@
 # Current status and execution queue
 
-Last synchronized: 2026-12-25
+Last synchronized: 2026-12-26
 
 This file is the current execution view. Permanent identifiers, evidence and
 historical decisions remain in [`07-feature-status.md`](07-feature-status.md).
@@ -104,6 +104,9 @@ verification is missing.
 | P1 | MACOS-APP-CLEANED | macOS packages | Complete | Bundle `dmg,app` so the updater ZIP step finds `Nota.app` | Both macOS cells produce a DMG and a signed `-mac.zip` |
 | P1 | MACOS-DMG-EJECT | macOS packages | Complete | Disable Spotlight indexing before packaging and retry once after detaching images | A `hdiutil ... Resource busy` flake no longer fails the release |
 | P1 | DOC-GATE-FLAKY | CI gate | Complete | Keep BUG-reference lookups off `printf \| grep -q` so `pipefail` cannot turn a match into 141 | Twenty-five consecutive `doc-sync-check.sh --ci` runs exit 0 with no missing-reference FAIL |
+| P2 | IMAGE-DRAFT | Inline image source editing | Implemented; real-window retest pending | Type `![alt](...)`, click an image, type `!` before a link source and use the local-image picker in the desktop window | Incomplete syntax stays text; empty destinations show source buttons; image/link sources edit raw Markdown inline and re-parse on leave; the picker writes through `api.image.place`; unit, Chromium and WebKit assertions pass |
+| P1 | SETTINGS-ZOOM | Settings propagation and zoom | Implemented; real-window retest pending | Rapidly change interface zoom and edit settings from main, Preferences and About windows | Settings persist as deep partial patches, utility windows follow `nota:settings-changed`, and zoom coalesces to the latest requested factor without stale overwrites |
+| P2 | MD-CONFORMANCE | Markdown conformance suite | Implemented | Run focused conformance groups and the WebKit suite before releases | Round-trip, semantics, commands, clipboard paste, find/replace and history suites pass on the real editor, including link fallback, find registration and multi-step live-TOC fixes |
 
 ## Long-document performance baseline
 

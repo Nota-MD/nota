@@ -405,8 +405,8 @@ testCase("styles reveal both media kinds without touching document text", () => 
     "source mode suppresses Vim block cursor",
   );
   equal(marks.includes(".nota-keyboard-link-original"), true, "rendered link hidden while editing source");
-  equal(video.includes(".nota-keyboard-media-source"), true, "image source style");
-  equal(video.includes("display: block;"), true, "image source becomes visible");
+  equal(video.includes(".nota-image-source-text"), true, "inline image source style");
+  equal(video.includes("white-space: pre-wrap;"), true, "image source wraps like Markdown text");
 });
 
 testCase("form controls keep their own undo and redo shortcuts", () => {

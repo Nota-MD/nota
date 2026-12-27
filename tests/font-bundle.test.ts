@@ -217,6 +217,20 @@ testCase("MathJax formulas use the document font stack without legacy KaTeX sele
   );
 });
 
+testCase("floating math preview shadow follows the whole bubble including its arrow", () => {
+  const math = read("node_modules/@nota-md/core/src/styles/math.css");
+  const head = math.indexOf("body > .nota-math-preview.nota-math-preview-floating {");
+  assertValue(head >= 0, "floating preview rule is missing");
+  const rule = math.slice(head, math.indexOf("}", head) + 1);
+  contains(rule, "drop-shadow(0 0 1.5px", "preview shadow lacks ambient coverage around the arrow");
+  contains(rule, "drop-shadow(0 4px 12px", "preview shadow lacks depth");
+  const arrowHead = math.indexOf("body > .nota-math-preview.nota-math-preview-floating::before");
+  assertValue(arrowHead >= 0, "floating preview arrow rule is missing");
+  const arrow = math.slice(arrowHead, math.indexOf("}", arrowHead) + 1);
+  contains(arrow, "border-top: 1px solid var(--border-strong)", "arrow border is missing");
+  contains(arrow, "background: var(--bg-raised)", "arrow does not share the bubble surface");
+});
+
 testCase("块公式的源码与预览是上下两块，预览参与文档流", () => {
   const math = read("node_modules/@nota-md/core/src/styles/math.css");
   const openHead = math.indexOf(".nota-math-editing.nota-math-block .nota-math-preview");

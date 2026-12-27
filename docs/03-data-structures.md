@@ -1636,6 +1636,7 @@ script with the same `actions` shape as playback plus recording metadata;
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `editor.knuth_plass` | `boolean` | `true` | Enables decoration-only Knuth-Plass line breaking for WYSIWYG paragraphs. Missing fields in older settings files backfill to `true`. |
+| `editor.source_first_core` | `boolean` | `false` | Enables the source-first Typora-compatible editing core adapter for WYSIWYG mode. Classic core remains the default and keeps Knuth-Plass line breaking. |
 | `general.recording_assistant` | `boolean` | `false` | Adds Start/Stop Input Recording and Export Input Recording commands in Developer Mode. It is inert unless `debug_mode` is also enabled. |
 
 The existing `appearance.settings_window_style` value is exposed again in

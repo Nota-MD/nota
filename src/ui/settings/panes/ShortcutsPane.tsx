@@ -38,7 +38,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import type { Settings } from "@/bridge/ipc";
+import type { Settings, SettingsPatch } from "@/bridge/ipc";
 import { useT } from "@/i18n";
 import { accelSig, accelToText, eventAccel, formatAccel, parseAccel } from "@/ui/accel";
 import { walkMenuItems, type MenuItemSpec, type MenuSpec } from "@/ui/commands";
@@ -49,7 +49,7 @@ interface Props {
 
   menus: readonly MenuSpec[];
   settings: Settings;
-  onChange: (patch: Partial<Settings>) => void;
+  onChange: (patch: SettingsPatch) => void;
 }
 
 interface Shortcut {

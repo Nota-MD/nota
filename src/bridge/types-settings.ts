@@ -99,6 +99,8 @@ export interface EditorSettings {
 
   knuth_plass: boolean;
 
+  source_first_core: boolean;
+
 
 
 

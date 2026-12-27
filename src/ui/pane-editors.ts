@@ -33,7 +33,7 @@
 
 
 
-import type { PluginReviewDiff, SourceOverflow } from "@/bridge/ipc";
+import type { DocId, PluginReviewDiff, SourceOverflow } from "@/bridge/ipc";
 import { notaCoreHost } from "@/bridge/nota-core-host";
 import type { SelectionSnapshot } from "@nota-md/core/editor/caret-snapshot";
 import type { CommandState } from "@nota-md/core/editor/command-state";
@@ -71,7 +71,9 @@ export interface MainWindowContext {
 
 export interface WysiwygParameter extends MainWindowContext {
 
+  docId?: DocId;
   onCommandState: (s: CommandState | null) => void;
+  pickImage?: () => Promise<{ src: string; alt?: string } | null>;
   physics: boolean;
   inlineExtensions: InlineExtensionFlags;
   autoLinks: boolean;
@@ -80,6 +82,11 @@ export interface WysiwygParameter extends MainWindowContext {
   keyboardExperience: boolean;
   defaultIndent: number;
   knuthPlass: boolean;
+
+  sourceFirstCore?: boolean;
+  isCancelled?: () => boolean;
+
+  markdown?: import("@/bridge/types").MarkdownSettings;
   punctuation: punctuationSettings;
   selfActionMoreCorrect: boolean;
   emoji: boolean;
@@ -110,7 +117,7 @@ export interface sourceOptions extends Omit<MainWindowContext, "onChange"> {
 
 
 
-export async function createWysiwygEditor(parameter: WysiwygParameter): Promise<EditorHandle> {
+export async function createWysiwygEditor(parameter: WysiwygParameter): Promise<EditorHandle | null> {
   const {
     root,
     initial,
@@ -122,6 +129,7 @@ export async function createWysiwygEditor(parameter: WysiwygParameter): Promise<
     autoPair,
     htmlTagAutocomplete,
     keyboardExperience,
+    pickImage,
     defaultIndent,
     knuthPlass,
     punctuation,
@@ -138,9 +146,15 @@ export async function createWysiwygEditor(parameter: WysiwygParameter): Promise<
     onChange,
     readOnly,
   } = parameter;
+  if (parameter.sourceFirstCore) {
+    const { createSourceFirstEditor } = await import("@/ui/source-first-editor");
+    if (parameter.isCancelled?.()) return null;
+    return createSourceFirstEditor(parameter);
+  }
+  if (parameter.isCancelled?.()) return null;
   return createEditor({
     root,
-    host: notaCoreHost,
+    host: pickImage ? { ...notaCoreHost, pickImage } : notaCoreHost,
     initialMarkdown: initial,
     documentPath,
 
