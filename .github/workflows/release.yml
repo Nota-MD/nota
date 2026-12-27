@@ -100,13 +100,6 @@ jobs:
 
       - run: npm ci --no-audit --no-fund
 
-      - name: Check out source-first core
-        shell: bash
-        run: |
-          core_rev=$(tr -d '[:space:]' < kulangsu.rev)
-          git clone https://github.com/Nota-MD/kulangsu.git ../kulangsu
-          git -C ../kulangsu checkout "$core_rev"
-          node -e "const fs=require('node:fs'); const path=require('node:path'); const target=path.resolve('../kulangsu/node_modules'); if (!fs.existsSync(target)) fs.symlinkSync(path.resolve('node_modules'), target, process.platform === 'win32' ? 'junction' : 'dir');"
 
       - name: Load release notes
         if: startsWith(github.ref, 'refs/tags/')

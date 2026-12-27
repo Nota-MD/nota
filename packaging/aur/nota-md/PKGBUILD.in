@@ -28,12 +28,10 @@ _tag='@TAG@'
 
 source=(
   "nota-md-${pkgver}.tar.gz::${url}/archive/refs/tags/${_tag}.tar.gz"
-  "kulangsu-${pkgver}.tar.gz::https://github.com/Nota-MD/kulangsu/archive/@KULANGSU_REV@.tar.gz"
   "LICENSE-${pkgver}::${url}/raw/${_tag}/LICENSE"
 )
 sha256sums=(
   '@SOURCE_SHA256@'
-  '@KULANGSU_SHA256@'
   '@LICENSE_SHA256@'
 )
 
@@ -42,8 +40,6 @@ build() {
   export CARGO_TARGET_DIR="${srcdir}/cargo-target"
   export npm_config_cache="${srcdir}/npm-cache"
   npm ci --no-audit --no-fund
-  ln -s "kulangsu-@KULANGSU_REV@" ../kulangsu
-  ln -s "$srcdir/Nota-${_upstream_version}/node_modules" ../kulangsu/node_modules
   npm run app:build -- --bundles deb
 }
 

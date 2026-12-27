@@ -4537,7 +4537,8 @@ real heading nodes when the caret leaves their paragraph.
 
 ## Source-first core adapter
 
-The source-first core is the default. `ui/pane-editors.ts` creates
+The source-first core is published as `@nota-md/kulangsu` and is the default.
+`ui/pane-editors.ts` creates
 `ui/source-first-editor.ts` instead of the Milkdown editor unless
 `editor.legacy_core` is enabled. The adapter maps the existing `EditorHandle`
 methods to the source-first core and scopes the core CSS under `.ne-editor`. The

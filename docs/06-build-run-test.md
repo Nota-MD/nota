@@ -278,20 +278,20 @@ Nota listener.
 `@nota-md/core` is developed in the separate
 [`nota-core`](https://github.com/nota-md/nota-core) repository and uses its own
 version. `tools/check-version.sh` validates the application's three version
-sources together and validates the declared Core dependency as an independent
-semver value. The tag argument applies only to the desktop release. The
+sources together and validates both declared core dependencies (`@nota-md/core`
+and `@nota-md/kulangsu`) as independent semver values. The tag argument applies only to the desktop release. The
 published package is at <https://www.npmjs.com/package/@nota-md/core> and
 installs with `npm install @nota-md/core`; 0.24.0-unstable is the final legacy
 core package carrying the image-source and paste fixes. Core build, test and
 Electron probe commands run from that repository.
 
-The source-first core is consumed from the sibling
-[`kulangsu`](https://github.com/Nota-MD/kulangsu) checkout through the
-`@nota-editor-core` Vite and TypeScript alias (`../kulangsu/src`). The release
-commit is pinned in `kulangsu.rev`. CI workflows and AUR source builds check out
-that exact core revision beside the Nota checkout and link the Nota
-`node_modules` tree into `../kulangsu/node_modules`; update `kulangsu.rev` after
-pushing a new core commit.
+The source-first core is published as `@nota-md/kulangsu` and consumed as an
+ESM npm dependency alongside `@nota-md/core`; both core packages are pinned to
+the desktop release version in `package.json`. The package entry exports the
+editor API, and `@nota-md/kulangsu/editor.css` provides the scoped core
+stylesheet imported by the adapter. The package build runs from the kulangsu
+repository with `npm run build` and publishes `dist/index.js`, `dist/types` and
+`dist/editor.css`.
 
 ### 2.3 ⚠️ Two runtime pitfalls you will definitely hit
 
@@ -622,10 +622,10 @@ CI remains the authoritative source for signing and arm64; local gnu packages ar
 ### 2.5 AUR packages
 
 Arch Linux packages are generated from the reviewed templates under
-`packaging/aur/`. `nota-md` builds from the tagged source archive plus the
-source-first core archive pinned by `kulangsu.rev`. `nota-md-bin` extracts the
-official Debian data payload, including `nota`, `nota-gtk4-dialogs`, the desktop
-entry and icons.
+`packaging/aur/`. `nota-md` builds from the tagged source archive and installs
+both npm core packages from the lockfile. `nota-md-bin` extracts the official
+Debian data payload, including `nota`, `nota-gtk4-dialogs`, the desktop entry
+and icons.
 
 Both PKGBUILDs inspect the downloaded `.deb` with `bsdtar -tf` and select the
 actual `data.tar.*` member instead of assuming `data.tar.gz`. The repository

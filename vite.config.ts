@@ -34,11 +34,6 @@ export default defineConfig({
     {
       name: "nota-root-entry",
       configureServer(server) {
-        const coreRoot = fileURLToPath(new URL("../kulangsu/src", import.meta.url));
-        server.watcher.add(coreRoot);
-        server.watcher.on("change", (file) => {
-          if (file.startsWith(coreRoot)) server.ws.send({ type: "full-reload" });
-        });
         server.middlewares.use((request, _response, next) => {
           if (request.url === "/" || request.url === "/index.html") {
             request.url = "/windows/index.html";
@@ -57,9 +52,9 @@ export default defineConfig({
   base: "./",
 
   resolve: {
-    // Core is consumed as an ESM package and may be linked during development.
-    // Force one state/view/Milkdown instance so CodeMirror instanceof checks
-    // remain valid in source mode and embedded source editors.
+    // Editor cores are consumed as ESM npm packages. Force one state/view/Milkdown
+    // instance so CodeMirror instanceof checks remain valid in source mode and
+    // embedded source editors.
     dedupe: [
       "@codemirror/state",
       "@codemirror/view",
@@ -76,10 +71,6 @@ export default defineConfig({
     ],
     // `@/...` maps to `src/...`. Keep this aligned with `tsconfig.json` paths.
     alias: [
-      {
-        find: "@nota-editor-core",
-        replacement: fileURLToPath(new URL("../kulangsu/src/index.ts", import.meta.url)),
-      },
       {
         find: "@",
         replacement: fileURLToPath(new URL("./src", import.meta.url)),
@@ -100,10 +91,7 @@ export default defineConfig({
       ignored: ["**/src-tauri/**"],
     },
     fs: {
-      allow: [
-        fileURLToPath(new URL(".", import.meta.url)),
-        fileURLToPath(new URL("../kulangsu", import.meta.url)),
-      ],
+      allow: [fileURLToPath(new URL(".", import.meta.url))],
     },
   },
 

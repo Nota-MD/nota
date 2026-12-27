@@ -1,4 +1,4 @@
-import rawCss from "../../../kulangsu/src/styles/editor.css?raw";
+import rawCss from "@nota-md/kulangsu/editor.css?raw";
 
 const STYLE_ID = "kulangsu-source-first-core-style";
 

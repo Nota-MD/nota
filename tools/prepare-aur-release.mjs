@@ -82,9 +82,7 @@ async function main() {
   const outputRoot = resolve(args.get("output") ?? join(repoRoot, "artifacts", "aur"));
   const staging = await mkdtemp(join(tmpdir(), "nota-aur."));
   try {
-    const kulangsuRev = (await readFile(join(repoRoot, "kulangsu.rev"), "utf8")).trim();
     const sourceArchive = join(staging, "source.tar.gz");
-    const kulangsuArchive = join(staging, "kulangsu.tar.gz");
     const license = join(staging, "LICENSE");
     const x86Deb = join(staging, "x86_64.deb");
     const armDeb = join(staging, "aarch64.deb");
@@ -92,7 +90,6 @@ async function main() {
 
     await Promise.all([
       download(`${projectUrl}/archive/refs/tags/${encodeURIComponent(tag)}.tar.gz`, sourceArchive),
-      download(`https://github.com/Nota-MD/kulangsu/archive/${encodeURIComponent(kulangsuRev)}.tar.gz`, kulangsuArchive),
       download(`${projectUrl}/raw/${encodeURIComponent(tag)}/LICENSE`, license),
       download(`${releaseBase}/Nota_${version}_amd64.deb`, x86Deb),
       download(`${releaseBase}/Nota_${version}_arm64.deb`, armDeb),
@@ -103,8 +100,6 @@ async function main() {
       UPSTREAM_VERSION: version,
       TAG: tag,
       SOURCE_SHA256: await sha256(sourceArchive),
-      KULANGSU_REV: kulangsuRev,
-      KULANGSU_SHA256: await sha256(kulangsuArchive),
       LICENSE_SHA256: await sha256(license),
       DEB_X86_64_SHA256: await sha256(x86Deb),
       DEB_AARCH64_SHA256: await sha256(armDeb),

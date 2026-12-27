@@ -20,8 +20,7 @@
     "noUncheckedIndexedAccess": true,
 
     "paths": {
-      "@/*": ["./src/*"],
-      "@nota-editor-core": ["../kulangsu/src/index.ts"]
+      "@/*": ["./src/*"]
     },
     "types": ["node", "vite/client"]
   },

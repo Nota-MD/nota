@@ -11,7 +11,7 @@ import {
   findDocumentMatches, lexInline, parseDocument, resolveImagePathForInsert,
   serializeDocument,
   type BlockNode, type EditorHandle as CoreHandle, type SearchOptions,
-} from "@nota-editor-core";
+} from "@nota-md/kulangsu";
 import { api, type ImageSourceArg } from "@/bridge/ipc";
 import { openUrl, revealItemInDir } from "@/bridge/platform";
 import { ensureSourceFirstStyles } from "@/ui/source-first-style";

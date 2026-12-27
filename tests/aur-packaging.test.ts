@@ -46,32 +46,6 @@ testCase("the lockfile resolves packages from the official npm registry", () => 
   );
 });
 
-testCase("nota-md source builds pin and link the kulangsu core", () => {
-  const pkgbuild = read("packaging/aur/nota-md/PKGBUILD.in");
-  assert(
-    pkgbuild.includes("kulangsu-${pkgver}.tar.gz::https://github.com/Nota-MD/kulangsu/archive/@KULANGSU_REV@.tar.gz"),
-    "the source package does not download the pinned core archive",
-  );
-  assert(
-    pkgbuild.includes("'@KULANGSU_SHA256@'"),
-    "the core archive checksum is not verified",
-  );
-  assert(
-    pkgbuild.includes('ln -s "kulangsu-@KULANGSU_REV@" ../kulangsu') &&
-      pkgbuild.includes('../kulangsu/node_modules'),
-    "the source build does not place the core beside Nota with shared node_modules",
-  );
-  const script = read("tools/prepare-aur-release.mjs");
-  assert(
-    script.includes("kulangsu.rev") &&
-      script.includes("KULANGSU_REV") &&
-      script.includes("KULANGSU_SHA256"),
-    "AUR preparation does not read and hash the pinned core revision",
-  );
-  const rev = read("kulangsu.rev").trim();
-  assert(/^[0-9a-f]{40}$/.test(rev), "kulangsu.rev is not a full commit id");
-});
-
 for (const packageName of ["nota-md", "nota-md-bin"]) {
   testCase(`${packageName} finds the Debian payload extension dynamically`, () => {
     const pkgbuild = read(`packaging/aur/${packageName}/PKGBUILD.in`);

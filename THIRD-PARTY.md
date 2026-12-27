@@ -106,6 +106,11 @@ files are directly informed by that lineage.
 
 ## 2. 前端直接依赖（`package.json`）
 
+Nota also depends on its own first-party editor cores: `@nota-md/core` (legacy
+ProseMirror core) and `@nota-md/kulangsu` (source-first core). Both are
+BSD-2-Clause packages maintained under the Nota-MD organization; their own
+third-party dependencies are declared in each package's `package.json`.
+
 ### 运行时要用的
 
 | 包 | 版本 | 许可证 | 用来做什么 |
@@ -116,10 +121,6 @@ files are directly informed by that lineage.
 | [`@codemirror/language`](https://code.haverbeke.berlin/codemirror/language) | 6.12.4 | MIT | — |
 | [`@codemirror/state`](https://code.haverbeke.berlin/codemirror/state) | 6.7.6 | MIT | — |
 | [`@codemirror/view`](https://code.haverbeke.berlin/codemirror/view) | 6.43.13 | MIT | — |
-| [`@iconify-json/vscode-icons`](https://github.com/iconify/icon-sets) | 1.2.110 | MIT | Source-first core language picker icon data (`kulangsu/src/editor/vscode-icon.ts`) |
-| [`@react-pdf/hyphenate`](https://github.com/diegomura/react-pdf) | 0.1.1 | MIT | Source-first core Knuth-Plass Liang hyphenation dictionary |
-| [`entities`](https://github.com/fb55/entities) | 7.0.1 | BSD-2-Clause | HTML entity decoding in source-first inline parsing |
-| [`vscode-icons-js`](https://github.com/dderevjanik/vscode-icons-js) | 11.6.1 | MIT | File-name icon lookup for the source-first language picker |
 | [`@replit/codemirror-vim`](https://github.com/replit/codemirror-vim) | 6.4.0 | MIT | Vim input inside fenced code, Mermaid source and block LaTeX editors |
 | [`@replit/codemirror-vim-core`](https://github.com/replit/codemirror-vim) | 0.1.0 | MIT | Editor-independent Vim engine used by the CodeMirror adapter |
 | [`@lezer/highlight`](https://github.com/lezer-parser/highlight) | 1.2.3 | MIT | — |
