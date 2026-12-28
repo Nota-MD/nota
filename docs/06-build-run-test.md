@@ -291,7 +291,8 @@ the desktop release version in `package.json`. The package entry exports the
 editor API, and `@nota-md/kulangsu/editor.css` provides the scoped core
 stylesheet imported by the adapter. The package build runs from the kulangsu
 repository with `npm run build` and publishes `dist/index.js`, `dist/types` and
-`dist/editor.css`.
+`dist/editor.css`. The main branch currently pins the CSP-nonce fix release
+`@nota-md/kulangsu@0.24.1-unstable`.
 
 ### 2.3 ⚠️ Two runtime pitfalls you will definitely hit
 

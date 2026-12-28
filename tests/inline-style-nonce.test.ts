@@ -127,5 +127,28 @@ testCase("所有 CodeMirror 编辑器都传递页面 nonce", () => {
   }
 });
 
+testCase("source-first runtime styles inherit the page CSP nonce", () => {
+  const app = readFileSync("src/ui/source-first-style.ts", "utf8");
+  assertValue(
+    app.includes('pageNonce(document)') && app.includes("style.nonce = nonce"),
+    "source-first core stylesheet does not copy the page nonce",
+  );
+  for (const file of [
+    "editor/review.ts",
+    "theme/theme.ts",
+    "render/html-render.ts",
+    "render/math-render.ts",
+    "render/mermaid-render.ts",
+    "render/sequence-render.ts",
+    "render/flow-render.ts",
+  ]) {
+    const source = readFileSync(`node_modules/@nota-md/kulangsu/src/${file}`, "utf8");
+    assertValue(
+      source.includes("styles/page-style"),
+      `${file} does not use the shared page-nonce style helper`,
+    );
+  }
+});
+
 console.log(`\n通过 ${passed} 条，失败 ${failed} 条`);
 if (failed) process.exitCode = 1;

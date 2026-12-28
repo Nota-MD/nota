@@ -1,3 +1,4 @@
+import { pageNonce } from "@nota-md/core/inline-style";
 import rawCss from "@nota-md/kulangsu/editor.css?raw";
 
 const STYLE_ID = "kulangsu-source-first-core-style";
@@ -136,9 +137,15 @@ const THEME_BRIDGE_CSS = `
 `;
 
 export function ensureSourceFirstStyles(): void {
-  if (document.getElementById(STYLE_ID)) return;
+  const nonce = pageNonce(document);
+  const existing = document.getElementById(STYLE_ID);
+  if (existing instanceof HTMLStyleElement) {
+    if (!nonce || existing.nonce === nonce) return;
+    existing.remove();
+  }
   const style = document.createElement("style");
   style.id = STYLE_ID;
+  if (nonce) style.nonce = nonce;
   style.setAttribute("data-kulangsu-source-first", "true");
   style.textContent = `${scopedCoreCss()}\n${THEME_BRIDGE_CSS}\n${EDITOR_ROOT_LAYOUT_CSS}`;
   // Document themes must stay able to override the core defaults and bridge.

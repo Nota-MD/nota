@@ -166,7 +166,11 @@ the page's existing nonce (`styles/inline-style.ts`), otherwise the style elemen
 CodeMirror also injects its base and theme styles at runtime. Every `EditorView`
 must pass `EditorView.cspNonce.of(pageNonce(document))`; otherwise WKWebView and
 WebView2 block the scroller and gutter rules, detaching source-mode line
-numbers from the content.
+numbers from the content. Runtime `<style>` elements created by the source-first
+adapter, the core review overlay, theme/user CSS and shadow-host renderers also
+copy the page nonce through the shared page-style helper; a missing nonce
+leaves the style element inert under WebView2 and WebKitGTK, exposing raw HTML
+block sources and disabling review diff styles.
 - **`https:` / `http:` in `img-src`** serve GitHub Markdown badges and remote images.
 It allows only images, not scripts, iframes, or general network requests; when a document is opened for the first time, remote images
 may still expose the access time and IP to the image server.

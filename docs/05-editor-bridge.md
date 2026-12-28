@@ -4548,7 +4548,9 @@ breaking; the adapter forwards `parameter.knuthPlass` to the source-first
 `createEditor` options.
 
 The adapter uses only the core's generic whole-document contract; the core has
-no plugin- or Vim-specific hooks:
+no plugin- or Vim-specific hooks. Its injected scoped stylesheet copies the
+page CSP nonce so packaged Windows WebView2 and Linux WebKitGTK builds keep the
+core layout and hidden-source rules active:
 
 - `replaceAllFromHost` calls `core.replaceDocument(markdown)`, which records one
   undo step and closes any active review before replacing the source. Classic
