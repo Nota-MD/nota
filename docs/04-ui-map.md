@@ -2413,7 +2413,12 @@ length multiplications like `calc(length * number)`, WebKitGTK will silently jud
 will not take effect. `editor.css` therefore, at `data-editor-font-size="custom"`, takes over the body root font size as
 `1em` (or the em multiplier the user writes in "Document theme → Body size multiplier"), and with
 `data-doc-font-size="custom"` overrides the absolute `px` the theme writes directly on the body root. When both are off, the
-theme fully controls the default font size. Verified 2026-11-01 in an isolated window with the GitHub light theme: appearance font size
+theme fully controls the default font size. `applyTheme.ts` writes `data-doc-font-size="custom|auto"` from
+`document.custom_font_size`, and `ui/source-first-style.ts` forces the source-first `#write` font size to
+`var(--doc-font-size, 1em)` while either custom flag is set, so imported Typora themes that write a fixed
+`#write { font-size: 1rem }` cannot disable the editor/document font-size controls. Verified 2026-12-28 in the
+browser preview with the imported Typora LaTeX theme: editor font size 20px and body multiplier 150% both scale
+prose and code blocks. Verified 2026-11-01 in an isolated window with the GitHub light theme: appearance font size
 18 → 29px, body size multiplier 102% → 150% both immediately change the on-screen headings and body, and persist correctly.
 **Document themes go through a different effect** (needs async CSS fetch), see §3.3.
 

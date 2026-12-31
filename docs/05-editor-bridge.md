@@ -4575,4 +4575,17 @@ core layout and hidden-source rules active:
   source-first-core Typora format (`#write`, `--bg-color`, `--text-color`,
   `--font-family`, `--line-color`, `--code-bg-color`, `--syntax-*`) are scoped
   under `.ne-editor` without translating them through the classic-core
-  selector map.
+  selector map. When the appearance editor font size or the document body font
+  size is customized (`html[data-editor-font-size="custom"]` or
+  `html[data-doc-font-size="custom"]`), the bridge forces
+  `.ne-editor#write` to `font-size: var(--doc-font-size, 1em) !important`, so
+  imported Typora themes that fix `#write { font-size: 1rem }` cannot ignore
+  the font-size controls. The core stylesheet also resets CodeMirror's internal
+  `img.cm-widgetBuffer` box metrics and line min-height, so Typora theme `img`
+  margins and code-block line heights cannot inflate code lines or misalign
+  the line-number gutter. Right-aligned line numbers fill their gutter cell and
+  share the code line box, and the active editor draws a font-proportional
+  `.ne-code-caret` so empty lines do not fall back to browser-specific `<br>`
+  metrics. All fenced code blocks share Typora-like CodeMirror 6 input defaults:
+  bracket/quote pairing, smart Enter indentation with closing bracket splitting,
+  empty-last-line exit, and HTML tag completion.

@@ -83,6 +83,7 @@ export function applyTheme(settings: Settings): () => void {
 
 
     const customEditorFont = settings.appearance.custom_font_size;
+    root.dataset.docFontSize = settings.document?.custom_font_size ? "custom" : "auto";
 
 
 

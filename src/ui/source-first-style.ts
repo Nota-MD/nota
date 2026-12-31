@@ -134,6 +134,10 @@ const THEME_BRIDGE_CSS = `
   --control-text-color: var(--fg-muted, var(--doc-fg, var(--fg, #6b7280)));
   --monospace: var(--font-mono, "Lucida Console", Consolas, monospace);
 }
+html[data-editor-font-size="custom"] .ne-editor#write,
+html[data-doc-font-size="custom"] .ne-editor#write {
+  font-size: var(--doc-font-size, 1em) !important;
+}
 `;
 
 export function ensureSourceFirstStyles(): void {
